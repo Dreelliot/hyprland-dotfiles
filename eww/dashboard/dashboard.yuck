@@ -1,15 +1,17 @@
 ;; Dashboard: opens from the bar's Arch icon (dashboard/scripts/dashboard.sh).
+(include "./dashboard/src/telemetry.yuck") 
 ;; Three pages, switched with the dots at the bottom.
 
 (defvar dash_open false) ;; true while open: pages will only poll then
 (defvar dash_page 1)     ;; 0 = Themes, 1 = Controls, 2 = Telemetry
+(defvar dash_tele false) ;; true only while page 2 (Telemetry) shows: its polls run only then
 
 ;; one page dot: same look as the bar's workspace dots, smaller
 (defwidget dash-dot [index name]
   (eventbox :cursor "pointer"
             (button :class "dash-dot ${dash_page == index ? 'active' : ''}"
                     :tooltip name
-                    :onclick "eww update dash_page=${index}")))
+                    :onclick "~/.config/eww/dashboard/scripts/dashboard.sh page ${index} &")))
 
 (defwidget widget_dashboard []
   (box :class "dashboard-card"
@@ -26,7 +28,7 @@
               (box :class "dash-page"
                    (label :class "dash-placeholder" :text "Controls"))
               (box :class "dash-page"
-                   (label :class "dash-placeholder" :text "Telemetry")))
+                    (widget_telemetry)))
 
        (box :halign "center"
             (eventbox :onscroll "~/.config/eww/dashboard/scripts/dashboard.sh {}"

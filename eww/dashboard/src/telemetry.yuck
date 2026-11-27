@@ -1,0 +1,97 @@
+;; Telemetry page (page 2). Polls only while this page shows (dash_tele, set by dashboard.sh).
+;; CPU load, RAM, CPU temperature and disks come from eww itself; the rest from telemetry.sh.
+
+(defpoll tele :interval "3s" :run-while dash_tele
+  :initial '{"ghz": 0, "mode": "", "ac": false, "gpu": {"w": 0, "temp": 0, "load": 0, "pstate": ""}, "bat": {"pct": 0, "status": "", "rate": 0, "health": 0, "time": ""}, "top": []}'
+  "~/.config/eww/dashboard/scripts/telemetry.sh")
+
+;; pending updates: checked when the dashboard opens, then every 30 min while it is open
+(defpoll updates :interval "30m" :run-while dash_open
+  :initial '{"repo": 0, "aur": 0}'
+  "~/.config/eww/dashboard/scripts/updates.sh")
+  
+;; one ring: the value fills it, the big number and a detail line sit inside
+(defwidget tele-ring [value main sub name ?warn]
+  (box :class "tele-tile" :orientation "vertical" :space-evenly false
+    (overlay :halign "center"
+      (circular-progress :class "tele-ring ${warn ?: false ? 'warn' : ''}"
+                         :value value :start-at 75 :thickness 9 :clockwise true
+                         :width 118 :height 118)
+      (box :orientation "vertical" :valign "center" :space-evenly false
+        (label :class "tele-main" :text main)
+        (label :class "tele-sub" :text sub)))
+    (label :class "tele-name" :text name)))
+
+    ;; one disk: name, used / total, and a bar
+(defwidget tele-disk [mount name]
+  (box :class "tele-disk" :orientation "vertical" :space-evenly false
+    (box :space-evenly false
+      (label :class "tele-key" :halign "start" :hexpand true :text name)
+      (label :class "tele-val" :text "${round(EWW_DISK[mount].used / 1073741824, 0)} / ${round(EWW_DISK[mount].total / 1073741824, 0)} GB"))
+    (progress :class "tele-bar" :value {EWW_DISK[mount].used_perc})))
+
+    ;; key / value row for the battery card
+(defwidget tele-row [key val]
+  (box :space-evenly false
+    (label :class "tele-key" :halign "start" :hexpand true :text key)
+    (label :class "tele-val" :text val)))
+
+(defwidget widget_telemetry []
+  (box :class "tele-page" :orientation "vertical" :space-evenly false :spacing 12
+
+    ;; row 1: rings
+    (box :class "tele-rings" :space-evenly true :spacing 12
+      (tele-ring :value {EWW_CPU.avg}
+                 :main "${round(EWW_CPU.avg, 0)}%"
+                 :sub "${tele.ghz} GHz"
+                 :name "CPU")
+      (tele-ring :value {EWW_TEMPS.CORETEMP_PACKAGE_ID_0}
+                 :main "${EWW_TEMPS.CORETEMP_PACKAGE_ID_0}°"
+                 :sub "package"
+                 :name "CPU temp"
+                 :warn {EWW_TEMPS.CORETEMP_PACKAGE_ID_0 >= 85})
+      (tele-ring :value {EWW_RAM.used_mem_perc}
+                 :main "${round(EWW_RAM.used_mem_perc, 0)}%"
+                 :sub "${round(EWW_RAM.used_mem / 1073741824, 1)} / ${round(EWW_RAM.total_mem / 1073741824, 0)} GB"
+                 :name "RAM")
+      (tele-ring :value {tele.gpu.load}
+                 :main "${tele.gpu.load}%"
+                 :sub "${round(tele.gpu.w, 1)} W · ${round(tele.gpu.temp, 0)}°"
+                 :name "GPU ${tele.gpu.pstate}"))
+
+    ;; row 2: battery | storage + updates | top processes
+    (box :class "tele-cards" :space-evenly true :spacing 12 :vexpand true
+
+      (box :class "tele-card" :orientation "vertical" :space-evenly false :spacing 6
+        (box :space-evenly false
+          (label :class "tele-title" :halign "start" :hexpand true :text "Battery")
+          (label :class "tele-big" :text "${tele.bat.pct}%"))
+        (progress :class "tele-bar ${tele.bat.pct <= 20 ? 'warn' : ''}" :value {tele.bat.pct})
+        (tele-row :key {tele.bat.status} :val "${tele.bat.rate} W")
+        (tele-row :key {tele.bat.status == 'Charging' ? 'Until full' : 'Time left'}
+                  :val {tele.bat.time == '' ? '–' : tele.bat.time})
+        (tele-row :key "Health" :val "${tele.bat.health}%")
+        (tele-row :key "Power mode" :val {tele.mode})
+        (tele-row :key "Charger" :val {tele.ac ? 'plugged in' : 'unplugged'}))
+
+      (box :class "tele-card" :orientation "vertical" :space-evenly false :spacing 8
+        (label :class "tele-title" :halign "start" :text "Storage")
+        (tele-disk :mount "/" :name "System  /")
+        (tele-disk :mount "/home" :name "Home  /home")
+        (tele-disk :mount "/data" :name "Data  /data")
+        (box :class "tele-updates" :space-evenly false :valign "end" :vexpand true
+          (label :class "tele-key" :halign "start" :hexpand true
+                 :text {updates.repo + updates.aur == 0 ? 'Up to date' :
+                        '${updates.repo} updates · ${updates.aur} AUR'})
+          (eventbox :cursor "pointer"
+            (button :class "tele-button"
+                    :onclick "~/.config/eww/dashboard/scripts/dashboard.sh close; kitty -e sh -c 'yay; eww update updates=\"$(~/.config/eww/dashboard/scripts/updates.sh)\"' &"
+                    "Update"))))
+                     (box :class "tele-card" :orientation "vertical" :space-evenly false :spacing 6
+        (label :class "tele-title" :halign "start" :text "Top processes")
+        (box :orientation "vertical" :space-evenly false :spacing 6
+          (for p in {tele.top}
+            (box :space-evenly false
+              (label :class "tele-key" :halign "start" :hexpand true
+                     :limit-width 20 :text {p.name})
+              (label :class "tele-val" :text "${p.cpu}%"))))))))

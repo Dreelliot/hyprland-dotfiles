@@ -20,7 +20,7 @@ open_dash() {
   pgrep -x pavucontrol >/dev/null && $D/bar/scripts/mixer.sh close
   pkill -f -- "-modi notifications:"
 
-  eww update dash_page=1 dash_open=true
+  eww update dash_page=1 dash_open=true dash_tele=false
   eww open dashboard_closer
   eww open window_dashboard
   hyprctl dispatch 'hl.dsp.submap("dashboard")' >/dev/null
@@ -30,18 +30,23 @@ close_dash() {
   for w in window_dashboard dashboard_closer; do
     eww active-windows | grep -q "^$w:" && eww close "$w"
   done
-  eww update dash_open=false
+  eww update dash_open=false dash_tele=false
   hyprctl dispatch 'hl.dsp.submap("reset")' >/dev/null
+}
+
+# every page change goes through here: Telemetry's polls run only while page 2 shows
+set_page() {
+  eww update dash_page="$1" dash_tele=$([ "$1" = 2 ] && echo true || echo false)
 }
 
 next_page() {
   P=$(eww get dash_page)
-  [ "$P" -lt $((PAGES - 1)) ] && eww update dash_page=$((P + 1))
+  [ "$P" -lt $((PAGES - 1)) ] && set_page $((P + 1))
 }
 
 prev_page() {
   P=$(eww get dash_page)
-  [ "$P" -gt 0 ] && eww update dash_page=$((P - 1))
+  [ "$P" -gt 0 ] && set_page $((P - 1))
 }
 
 case "$1" in
@@ -56,5 +61,5 @@ toggle)
   ;;
 next | down) next_page ;;
 prev | up) prev_page ;;
-page) eww update dash_page="$2" ;;
+page) set_page "$2" ;;
 esac

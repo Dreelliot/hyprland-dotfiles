@@ -1,0 +1,61 @@
+
+@import "../../theme/onedark.scss";
+
+// Telemetry page: tiles and cards like the panel's (surface0 on the crust card)
+.tele-tile,
+.tele-card {
+  background-color: rgba($surface0, 0.9);
+  border-radius: $rad;
+  padding: 14px;
+}
+
+.tele-tile {
+  padding: 14px 10px 10px 10px;
+}
+
+// ring: color = the filled part, background-color = the empty track
+.tele-ring {
+  color: $blue;
+  background-color: rgba($surface1, 0.95);
+
+  &.warn { color: $red; }
+}
+
+.tele-main { color: $text; font-size: $larger; font-weight: bold; }
+.tele-sub { color: $overlay2; font-size: $xsmall; }
+.tele-name { margin-top: 8px; color: $subtext0; font-size: $small; }
+.tele-title { color: $text; font-size: $normal; font-weight: bold; margin-bottom: 2px; }
+.tele-big { color: $green; font-size: $large; font-weight: bold; }
+.tele-key { color: $subtext0; font-size: $small; }
+.tele-val { color: $text; font-size: $small; }
+
+// thin bars (battery, disks)
+.tele-bar trough {
+  min-height: 6px;
+  border-radius: 99px;
+  background-color: rgba($surface1, 0.95);
+}
+
+.tele-bar progress {
+  min-height: 6px;
+  border-radius: 99px;
+  background-image: linear-gradient(to right, $blue, $sapphire);
+}
+
+.tele-bar.warn progress {
+  background-image: none;
+  background-color: $red;
+}
+
+.tele-disk { margin-bottom: 2px; }
+
+.tele-button {
+  padding: 4px 12px;
+  border-radius: 99px;
+  color: $crust;
+  font-size: $small;
+  font-weight: bold;
+  background-color: $blue;
+
+  &:hover { background-color: $sapphire; }
+}
