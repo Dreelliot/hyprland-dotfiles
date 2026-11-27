@@ -1,0 +1,38 @@
+@import "../theme/onedark.scss";
+
+// Same card as the panel
+.dashboard-card {
+  background-color: rgba($crust, 0.92);
+  border-radius: $rad;
+  padding: 16px 16px 10px 16px;
+}
+
+.dash-placeholder {
+  color: $overlay1;
+  font-size: $large;
+}
+
+// Page dots: the bar's workspace dots (bar/styles/workspaces.scss), smaller
+.dash-dots {
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: $rad;
+  background-color: rgba($mantle, 0.9);
+
+  .dash-dot {
+    padding: 0;
+    min-width: 10px;
+    min-height: 10px;
+    border-radius: 99px;
+    background-color: rgba($surface1, 0.95);
+
+    &.active {
+      min-width: 20px;
+      background-image: linear-gradient(to right, $blue, $sapphire);
+    }
+
+    &:hover {
+      background-color: rgba($blue, 0.8);
+    }
+  }
+}

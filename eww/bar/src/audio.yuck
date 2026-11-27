@@ -6,7 +6,7 @@
   (eventbox :cursor "pointer"
             :tooltip {volume_mic_state.audio == "muted" ? "Sound muted: click to unmute, scroll for volume, right-click for mixer" : "Sound on: click to mute, scroll for volume, right-click for mixer"}
             :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-            :onrightclick "~/.config/eww/bar/scripts/mixer.sh 3"
+            :onrightclick "~/.config/eww/bar/scripts/mixer.sh 3 &"
             :onscroll "~/.config/eww/corner/scripts/osd_vol.sh vol-{}"
             (box :class "audio-box"
                  :orientation "horizontal"
@@ -19,7 +19,7 @@
             :tooltip {volume_mic_state.mic == "muted" ? "Microphone muted: click to unmute, right-click for mixer" : "Microphone on: click to mute, right-click for mixer"}
             (button :class "mic-box"
                     :onclick "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-                    :onrightclick "~/.config/eww/bar/scripts/mixer.sh 4"
+                    :onrightclick "~/.config/eww/bar/scripts/mixer.sh 4 &"
                     (label :class "mic-icon ${volume_mic_state.mic}"
                            :text {volume_mic_state.mic == "muted" ? "" : ""})))
 )

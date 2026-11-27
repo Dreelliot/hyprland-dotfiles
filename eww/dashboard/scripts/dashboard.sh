@@ -1,0 +1,60 @@
+#!/bin/bash
+# dashboard.sh open|close|toggle|next|prev|up|down|page N
+# The dashboard opens from the bar's Arch icon, always on page 1 (Controls).
+# Pages: 0 = Themes, 1 = Controls, 2 = Telemetry. "up"/"down" come from scrolling over the dots.
+
+# one panel/dashboard command at a time (two at once can leave the invisible closer behind).
+# Nested calls (dashboard.sh closing the panel) inherit the lock instead of waiting on it.
+if [ -z "$EWW_UI_LOCKED" ]; then
+  exec 9>"$XDG_RUNTIME_DIR/eww-ui.lock"
+  flock -w 3 9 || exit 1
+  export EWW_UI_LOCKED=1
+fi
+
+PAGES=3
+D=~/.config/eww
+
+open_dash() {
+  # never shown together with the panel, mixer or notification center
+  eww active-windows | grep -q "^window_panel:" && $D/panel/scripts/panel.sh close
+  pgrep -x pavucontrol >/dev/null && $D/bar/scripts/mixer.sh close
+  pkill -f -- "-modi notifications:"
+
+  eww update dash_page=1 dash_open=true
+  eww open dashboard_closer
+  eww open window_dashboard
+  hyprctl dispatch 'hl.dsp.submap("dashboard")' >/dev/null
+}
+
+close_dash() {
+  for w in window_dashboard dashboard_closer; do
+    eww active-windows | grep -q "^$w:" && eww close "$w"
+  done
+  eww update dash_open=false
+  hyprctl dispatch 'hl.dsp.submap("reset")' >/dev/null
+}
+
+next_page() {
+  P=$(eww get dash_page)
+  [ "$P" -lt $((PAGES - 1)) ] && eww update dash_page=$((P + 1))
+}
+
+prev_page() {
+  P=$(eww get dash_page)
+  [ "$P" -gt 0 ] && eww update dash_page=$((P - 1))
+}
+
+case "$1" in
+open) open_dash ;;
+close) close_dash ;;
+toggle)
+  if eww active-windows | grep -qE "^(window_dashboard|dashboard_closer):"; then
+    close_dash
+  else
+    open_dash
+  fi
+  ;;
+next | down) next_page ;;
+prev | up) prev_page ;;
+page) eww update dash_page="$2" ;;
+esac

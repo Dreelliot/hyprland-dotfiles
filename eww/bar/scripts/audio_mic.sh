@@ -20,6 +20,6 @@ get_status() {
 
 get_status
 
-pactl subscribe | stdbuf -oL grep --line-buffered "change" | while read -r _; do
+pactl subscribe | stdbuf -oL grep --line-buffered -E "'change' on (sink|source|server)" | while read -r _; do
   get_status
 done

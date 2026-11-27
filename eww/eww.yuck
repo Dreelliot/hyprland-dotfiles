@@ -2,6 +2,8 @@
 (include "./bar/bar.yuck")
 (include "./panel/panel.yuck")
 (include "./corner/corner.yuck")
+(include "./dashboard/dashboard.yuck")
+
 
 (defwindow bar
   :monitor 0
@@ -40,4 +42,29 @@
   :stacking "fg"
   :focusable false
   :namespace "eww-panel-closer"
-  (eventbox :onclick "~/.config/eww/panel/scripts/panel.sh close"))
+  (eventbox :onclick "~/.config/eww/panel/scripts/panel.sh close &"))
+
+  ;; --- DASHBOARD (opened by the bar's Arch icon) ---
+(defwindow window_dashboard
+  :monitor 0
+  :geometry (geometry :x "0px"
+                      :y "6px"
+                      :width "900px"
+                      :height "560px"
+                      :anchor "top center")
+  :stacking "fg"
+  :namespace "eww-dashboard"
+  (widget_dashboard))
+
+;; --- DASHBOARD CLICK-CATCHER (invisible, closes the dashboard) ---
+(defwindow dashboard_closer
+  :monitor 0
+  :geometry (geometry :x "0px"
+                      :y "0px"
+                      :width "100%"
+                      :height "100%"
+                      :anchor "top left")
+  :stacking "fg"
+  :focusable false
+  :namespace "eww-dashboard-closer"
+  (eventbox :onclick "~/.config/eww/dashboard/scripts/dashboard.sh close &"))

@@ -441,6 +441,13 @@ hl.define_submap("mixer", function()
     hl.bind("Escape", hl.dsp.exec_cmd("~/.config/eww/bar/scripts/mixer.sh close"))
 end)
 
+-- Dashboard (bar's Arch icon): Esc closes, left/right switch pages
+hl.define_submap("dashboard", function()
+    hl.bind("Escape", hl.dsp.exec_cmd("~/.config/eww/dashboard/scripts/dashboard.sh close"))
+    hl.bind("left", hl.dsp.exec_cmd("~/.config/eww/dashboard/scripts/dashboard.sh prev"))
+    hl.bind("right", hl.dsp.exec_cmd("~/.config/eww/dashboard/scripts/dashboard.sh next"))
+end)
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",

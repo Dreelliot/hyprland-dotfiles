@@ -66,6 +66,7 @@ close)
       ~/.config/eww/panel/scripts/panel.sh close
       sleep 0.3
     fi
+    eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close
     focus_on_click
     pavucontrol -t "$1" >/dev/null 2>&1 &
     hyprctl dispatch 'hl.dsp.submap("mixer")' >/dev/null

@@ -14,6 +14,8 @@ fi
 eww active-windows | grep -q "^window_panel:" && ~/.config/eww/panel/scripts/panel.sh close
 pgrep -x pavucontrol >/dev/null && ~/.config/eww/bar/scripts/mixer.sh close
 
+eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close
+
 # popups still on screen go into the history, so the list shows everything
 dunstctl close-all
 

@@ -171,6 +171,29 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - eww opens windows once: `:width "80%"` is computed when the window opens, not when the screen changes.
 - hypridle's `brightnessctl set 10` is a raw value (max is 96000 here); use `10%`.
 - Hyprland reports every screen as "added" at startup; `display-switch.sh` ignores the first 20 s.
+- **eww kills click commands after 200 ms.** Any `:onclick`/`:onrightclick`/`:onscroll` that runs a script
+  must end in ` &`, or it gets cut off halfway (this left the panel's invisible closer on screen).
+- **`pactl subscribe` loops if you react to every `change`.** Each `wpctl` call is a new client and fires a
+  `change` event itself. Filter to `'change' on (sink|source|server)`.
+
+## Resume here (2026-11-27)
+
+- **Dashboard step 1 (shell) is done, tested and committed.**
+- **Next: step 2, Telemetry page.** Designed, not built. Do it in two halves:
+  1. Data scripts, testable in the terminal: `dashboard/scripts/telemetry.sh` (CPU clock from
+     `scaling_cur_freq`, power mode, AC from `ADP1/online`, NVIDIA via `nvidia-smi --query-gpu=power.draw,
+     temperature.gpu,utilization.gpu,pstate`, battery from `BAT1` charge fields: rate = current x voltage,
+     health = charge_full / charge_full_design, time left; top 5 processes from `top -b -n 2`) and
+     `dashboard/scripts/updates.sh` (`checkupdates` + `yay -Qua`; install `pacman-contrib` first).
+  2. Widgets: `dashboard/src/telemetry.yuck` + `dashboard/styles/telemetry.scss`. Row 1: four rings
+     (CPU load, CPU temp `EWW_TEMPS.CORETEMP_PACKAGE_ID_0`, RAM, GPU load). Row 2: Battery (with power mode, AC),
+     Storage (`/`, `/data`) + updates with an Update button (kitty running `yay`), Top processes.
+     A new `dash_tele` variable (true only while open on page 2, set by `dashboard.sh`; the dots call
+     `dashboard.sh page N`) gates both polls with `:run-while dash_tele`.
+- Facts found: battery health is about 70% (3.18 of 4.56 Ah design); MSI reports no cycle count;
+  the battery uses `charge_*`/`current_now` (no `energy_*`/`power_now`).
+- Then: step 3 Controls page + compact panel player, step 4 Themes page.
+- Working style: Claude guides, you make the changes (unless you ask Claude to apply them).
 
 ## Planned: dashboard
 
@@ -193,7 +216,7 @@ only while that page shows.
 - **Telemetry**: CPU load/temperature/clock, RAM, `/` and `/data` usage, NVIDIA power/temperature/load/P-state,
   battery rate/health/cycles/time left, power mode and AC state, top 5 processes by CPU,
   pending updates with an update button (`checkupdates`, needs `pacman-contrib`).
-- **Build order**: 1 shell (window, dots, switching, open/close), 2 Telemetry, 3 Controls + panel player,
+- **Build order**: 1 shell (window, dots, switching, open/close; done), 2 Telemetry, 3 Controls + panel player,
   4 Themes. Backlog: one palette source for every app, then `matugen` themes from the wallpaper; weather.
 
 ## To do

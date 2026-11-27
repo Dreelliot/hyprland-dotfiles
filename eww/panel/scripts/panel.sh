@@ -3,7 +3,16 @@
 # open:  invisible click-catcher behind the panel, then the panel, then Esc mode
 # close: both windows, and back to normal keybinds
 
+# one panel/dashboard command at a time (two at once can leave the invisible closer behind).
+# Nested calls (dashboard.sh closing the panel) inherit the lock instead of waiting on it.
+if [ -z "$EWW_UI_LOCKED" ]; then
+  exec 9>"$XDG_RUNTIME_DIR/eww-ui.lock"
+  flock -w 3 9 || exit 1
+  export EWW_UI_LOCKED=1
+fi
+
 open_panel() {
+  eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close
   # panel and mixer never show together
   pgrep -x pavucontrol >/dev/null && ~/.config/eww/bar/scripts/mixer.sh close
   eww update panel_open=true
@@ -25,7 +34,7 @@ case "${1:-toggle}" in
 open) open_panel ;;
 close) close_panel ;;
 *)
-  if eww active-windows | grep -q "^window_panel:"; then
+  if eww active-windows | grep -qE "^(window_panel|panel_closer):"; then
     close_panel
   else
     open_panel
