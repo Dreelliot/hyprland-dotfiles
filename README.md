@@ -79,6 +79,17 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
 - **Idle cost**: the panel sliders and power mode only poll while the panel is open (`:run-while panel_open`);
   battery and notifications listen to upower and dunst (D-Bus) instead of polling.
 - **Display changes**: `hypr/scripts/display-switch.sh` reopens the bar when a monitor is plugged in or out.
+- **Dashboard** (`dashboard/scripts/dashboard.sh open|close|toggle|next|prev|page N`): the bar's Arch icon.
+  Three pages, Themes | Controls | Telemetry, picked with dots at the bottom (click, scroll, or the arrow keys);
+  always opens on Controls. Closes like the panel (Esc, click outside, the icon).
+  - Controls: media player (cover, title, artist, seek slider, previous/play/next; any MPRIS player via
+    `player.sh`), clock and calendar, Caffeine (keeps the screen awake, `caffeine.sh`), Do Not Disturb, power mode.
+  - Telemetry: rings for CPU, CPU temperature, RAM and NVIDIA GPU; battery (rate, time left, health, power mode,
+    charger); storage (`/`, `/home`, `/data`) with pending updates and an Update button; top 5 processes.
+    `telemetry.sh` polls every 3 s, only while this page shows (`dash_tele`); `updates.sh` every 30 min while open.
+  - Themes: placeholder (step 4).
+- **Panel player**: a compact card (cover, title, previous/play/next) above the sliders, only while something
+  plays or is paused.
 
 ## Notification center
 
@@ -176,24 +187,31 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - **`pactl subscribe` loops if you react to every `change`.** Each `wpctl` call is a new client and fires a
   `change` event itself. Filter to `'change' on (sink|source|server)`.
 
+- **eww's `stack` shows its first page when its window opens**, whatever `:selected` says; it only follows the
+  variable after a change. `dashboard.sh` opens on page 0 and switches to 1 once the window is up.
+- **Firefox MPRIS is unreliable**: next/previous become available a moment *after* a new track is announced
+  (so `player.sh` re-reads on every D-Bus `PropertiesChanged`, not only on metadata), and after a seek it reports
+  position 0 and no length until the page sends them again (so `player.sh` keeps the last real reading).
+- **A dragged eww slider runs `:onchange` many times a second.** Debounce it (`player.sh seek` only acts on the
+  last call) and write shared files atomically (temp file + `mv`).
+
 ## Resume here (2026-11-27)
 
-- **Dashboard step 1 (shell) is done, tested and committed.**
-- **Next: step 2, Telemetry page.** Designed, not built. Do it in two halves:
-  1. Data scripts, testable in the terminal: `dashboard/scripts/telemetry.sh` (CPU clock from
-     `scaling_cur_freq`, power mode, AC from `ADP1/online`, NVIDIA via `nvidia-smi --query-gpu=power.draw,
-     temperature.gpu,utilization.gpu,pstate`, battery from `BAT1` charge fields: rate = current x voltage,
-     health = charge_full / charge_full_design, time left; top 5 processes from `top -b -n 2`) and
-     `dashboard/scripts/updates.sh` (`checkupdates` + `yay -Qua`; install `pacman-contrib` first).
-  2. Widgets: `dashboard/src/telemetry.yuck` + `dashboard/styles/telemetry.scss`. Row 1: four rings
-     (CPU load, CPU temp `EWW_TEMPS.CORETEMP_PACKAGE_ID_0`, RAM, GPU load). Row 2: Battery (with power mode, AC),
-     Storage (`/`, `/data`) + updates with an Update button (kitty running `yay`), Top processes.
-     A new `dash_tele` variable (true only while open on page 2, set by `dashboard.sh`; the dots call
-     `dashboard.sh page N`) gates both polls with `:run-while dash_tele`.
-- Facts found: battery health is about 70% (3.18 of 4.56 Ah design); MSI reports no cycle count;
-  the battery uses `charge_*`/`current_now` (no `energy_*`/`power_now`).
-- Then: step 3 Controls page + compact panel player, step 4 Themes page.
-- Working style: Claude guides, you make the changes (unless you ask Claude to apply them).
+- **Done:** dashboard steps 1-3. Shell (dots, open/close), Telemetry page, and Controls page with the panel
+  player, all tested. Telemetry is committed; **Controls is not committed yet**:
+  `git add -A && git commit -m "Dashboard: Controls page (player with seek, calendar, caffeine) + panel player" && git push`
+- **Next, pick one:**
+  1. **Idle power drain:** about 23 W on battery while idle (should be 8-12 W), so only ~1 h of battery.
+     Use `sudo powertop` and the Telemetry page to find the cause (screen refresh rate, CPU idle states, NVIDIA).
+  2. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
+     preview, click applies with `awww`), thumbnails cached in `~/.cache/wallthumbs/` (needs `imagemagick`),
+     night light toggle and warmth slider (hyprsunset).
+- Left out of Controls for now: Bluetooth device battery (needs `Experimental = true` in
+  `/etc/bluetooth/main.conf`) and a picker for several players at once.
+- Facts found: battery health 76% (charge_full 3.47 of 4.56 Ah design, it re-calibrated); MSI reports no cycle
+  count; the battery uses `charge_*`/`current_now` (no `energy_*`/`power_now`).
+- Working style: Claude guides and puts the code in the chat, you make the changes (unless you ask Claude
+  to apply them); after pasting, a `git diff` check catches lost brackets.
 
 ## Planned: dashboard
 
@@ -216,8 +234,8 @@ only while that page shows.
 - **Telemetry**: CPU load/temperature/clock, RAM, `/` and `/data` usage, NVIDIA power/temperature/load/P-state,
   battery rate/health/cycles/time left, power mode and AC state, top 5 processes by CPU,
   pending updates with an update button (`checkupdates`, needs `pacman-contrib`).
-- **Build order**: 1 shell (window, dots, switching, open/close; done), 2 Telemetry, 3 Controls + panel player,
-  4 Themes. Backlog: one palette source for every app, then `matugen` themes from the wallpaper; weather.
+- **Build order**: 1 shell (window, dots, switching, open/close; done), 2 Telemetry (done),
+  3 Controls + panel player (done; no Bluetooth battery or player picker yet), 4 Themes. Backlog: one palette source for every app, then `matugen` themes from the wallpaper; weather.
 
 ## To do
 
@@ -233,7 +251,9 @@ only while that page shows.
 - [ ] Qt theming (qt6ct or kvantum) for hyprpolkitagent's dialog
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)
 - [ ] ly look (`/etc/ly/config.ini`), console font (`terminus-font`)
-- [ ] Dashboard (see Planned: dashboard)
+- [ ] Idle power drain: ~23 W on battery at idle (see Resume here)
+- [ ] Dashboard step 4: Themes page (see Planned: dashboard)
+- [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
 - [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
 - [ ] Confirm: clicking a workspace dot switches workspace; `Super+R` shows rofi in One Dark
 - [ ] `~/.zshrc` is outside this repo (move it to `zsh/` and symlink, or keep a copy)

@@ -26,5 +26,6 @@
             (box :class "tile" (widget_quicktoggle))
             (box :class "tile" (widget_powermode)))
 
+       (player-mini)
        (widget_sliders))
   )

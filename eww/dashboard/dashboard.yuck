@@ -1,5 +1,7 @@
 ;; Dashboard: opens from the bar's Arch icon (dashboard/scripts/dashboard.sh).
 (include "./dashboard/src/telemetry.yuck") 
+(include "./dashboard/src/player.yuck")
+(include "./dashboard/src/controls.yuck")
 ;; Three pages, switched with the dots at the bottom.
 
 (defvar dash_open false) ;; true while open: pages will only poll then
@@ -26,7 +28,7 @@
               (box :class "dash-page"
                    (label :class "dash-placeholder" :text "Themes"))
               (box :class "dash-page"
-                   (label :class "dash-placeholder" :text "Controls"))
+                    (widget_controls))
               (box :class "dash-page"
                     (widget_telemetry)))
 

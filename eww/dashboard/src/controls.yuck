@@ -1,0 +1,38 @@
+;; Controls page (page 1): player, clock + calendar, quick tiles.
+;; Do not disturb and Power mode reuse the panel's buttons (panel/src/).
+
+(defpoll clock :interval "10s" :run-while dash_open
+  :initial '{"time": "", "date": ""}'
+  `date '+{"time": "%H:%M", "date": "%A, %-d %B"}'`)
+
+(defpoll caffeine :interval "30s" :run-while dash_open :initial "false"
+  "~/.config/eww/dashboard/scripts/caffeine.sh")
+
+(defwidget widget_caffeine []
+  (eventbox :cursor "pointer"
+    (button :class "caf-btn ${caffeine ? 'on' : ''}"
+            :tooltip {caffeine ? "Caffeine on: the screen stays awake" : "Caffeine off"}
+            :onclick "eww update caffeine=$(~/.config/eww/dashboard/scripts/caffeine.sh toggle) &"
+            (label :class "caf-icon" :text {caffeine ? "󰅶" : "󰛊"}))))
+
+;; a tile with a name under it
+(defwidget ctl-tile [name]
+  (box :class "ctl-tile" :orientation "vertical" :space-evenly false
+    (box :class "ctl-tile-btn" (children))
+    (label :class "ctl-tile-name" :text name)))
+
+(defwidget clock-card []
+  (box :class "ctl-card ctl-clock" :orientation "vertical" :space-evenly false
+    (label :class "ctl-time" :halign "start" :text {clock.time})
+    (label :class "ctl-date" :halign "start" :text {clock.date})
+    (calendar :class "ctl-cal" :show-week-numbers false)))
+
+(defwidget widget_controls []
+  (box :class "ctl-page" :orientation "vertical" :space-evenly false :spacing 12
+    (box :space-evenly false :spacing 12 :vexpand true
+      (box :hexpand true (player-card))
+      (clock-card))
+    (box :space-evenly true :spacing 12
+      (ctl-tile :name "Caffeine" (widget_caffeine))
+      (ctl-tile :name "Do not disturb" (widget_dnd))
+      (ctl-tile :name "Power mode" (widget_powermode)))))

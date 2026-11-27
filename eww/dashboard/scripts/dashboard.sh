@@ -20,9 +20,13 @@ open_dash() {
   pgrep -x pavucontrol >/dev/null && $D/bar/scripts/mixer.sh close
   pkill -f -- "-modi notifications:"
 
-  eww update dash_page=1 dash_open=true dash_tele=false
+  eww update dash_page=0 dash_open=true dash_tele=false
+  eww update power_profile="$(powerprofilesctl get)"
   eww open dashboard_closer
   eww open window_dashboard
+  # eww's stack shows its first page when the window opens, whatever dash_page says;
+  # switching the page once it is open makes it follow
+  eww update dash_page=1
   hyprctl dispatch 'hl.dsp.submap("dashboard")' >/dev/null
 }
 

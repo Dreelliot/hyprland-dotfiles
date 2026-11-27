@@ -1,0 +1,211 @@
+@import "../../theme/onedark.scss";
+
+// Controls page: cards and tiles like Telemetry's
+.ctl-card,
+.ctl-tile {
+  background-color: rgba($surface0, 0.9);
+  border-radius: $rad;
+  padding: 14px;
+}
+
+// player
+.ctl-art {
+  min-width: 140px;
+  min-height: 140px;
+  border-radius: 12px;
+  background-color: $surface1;
+  background-size: cover;
+  background-position: center;
+}
+
+.ctl-art-icon {
+  font-size: 48px;
+  color: $overlay1;
+}
+.ctl-title {
+  color: $text;
+  font-size: $large;
+  font-weight: bold;
+}
+.ctl-artist {
+  color: $subtext0;
+  font-size: $small;
+  margin-bottom: 8px;
+}
+
+.ctl-pbtn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 99px;
+  background-color: rgba($surface1, 0.95);
+
+  &:hover {
+    background-color: rgba($blue, 0.25);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+  }
+
+  .ctl-pbtn-icon {
+    font-family: "FiraCode Nerd Font Propo";
+    font-size: 18px;
+    color: $text;
+  }
+
+  &.main {
+    background-image: linear-gradient(to right, $blue, $sapphire);
+    .ctl-pbtn-icon {
+      color: $crust;
+    }
+  }
+}
+
+.ctl-source {
+  color: $overlay2;
+  font-size: $xsmall;
+}
+
+// seek slider: the panel's slider look (panel/styles/sliders.scss) in the player's blue
+.ctl-seek {
+  padding: 0 8px;
+
+  trough {
+    background-color: rgba($surface1, 0.95);
+    border-radius: 10px;
+    min-height: 8px;
+  }
+
+  highlight {
+    border-radius: 10px;
+    min-height: 6px;
+    background-image: linear-gradient(to right, $blue, $sapphire);
+  }
+
+  slider {
+    background-color: $text;
+    border-radius: 50%;
+    min-height: 14px;
+    min-width: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+// fixed width, so the slider does not jump as the time grows
+.ctl-ptime {
+  min-width: 40px;
+  color: $subtext0;
+  font-size: $xsmall;
+}
+
+// dashboard buttons a bit bigger than the panel's
+.ctl-player .ctl-pbtn {
+  min-width: 40px;
+  min-height: 40px;
+
+  &.main {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+// clock + calendar
+.ctl-clock {
+  min-width: 280px;
+}
+.ctl-time {
+  color: $text;
+  font-size: 34px;
+  font-weight: bold;
+}
+.ctl-date {
+  color: $subtext0;
+  font-size: $small;
+  margin-bottom: 10px;
+}
+
+.ctl-cal {
+  color: $text;
+  font-size: $small;
+  background-color: transparent;
+
+  &.header {
+    color: $text;
+  }
+  &.button {
+    color: $overlay2;
+  }
+  &.highlight {
+    color: $blue;
+    font-weight: bold;
+  } // day names
+  &:indeterminate {
+    color: $overlay0;
+  } // other months
+  &:selected {
+    color: $crust;
+    background-color: $blue;
+    border-radius: 99px;
+  }
+}
+
+// quick tiles
+.ctl-tile {
+  padding: 12px 10px 8px 10px;
+}
+.ctl-tile-btn {
+  min-height: 48px;
+}
+.ctl-tile-name {
+  color: $subtext0;
+  font-size: $small;
+  margin-top: 6px;
+}
+
+.caf-btn {
+  border-radius: $rad;
+  min-height: 44px;
+
+  &:hover {
+    background-color: rgba($text, 0.06);
+  }
+
+  .caf-icon {
+    font-family: "FiraCode Nerd Font Propo";
+    font-size: 22px;
+    color: $overlay2;
+  }
+
+  &.on .caf-icon {
+    color: $peach;
+  }
+}
+
+// panel's compact player row
+.panel-card .mini-player {
+  padding: 10px 10px 8px 10px;
+  min-height: 0;
+}
+
+.mini-art {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  background-color: $surface2;
+  background-size: cover;
+  background-position: center;
+}
+
+.mini-title {
+  color: $text;
+  font-size: $small;
+  font-weight: bold;
+}
+.mini-artist {
+  color: $subtext0;
+  font-size: $xsmall;
+}
+.mini-player .ctl-pbtn {
+  min-width: 30px;
+  min-height: 30px;
+}

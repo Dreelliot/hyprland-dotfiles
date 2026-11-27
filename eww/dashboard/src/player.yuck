@@ -1,0 +1,72 @@
+;; Media player (any MPRIS player), shared by the dashboard and the panel.
+;; player.sh only runs while a window that shows the player is open.
+(deflisten player :initial '{"status": "none", "next": false, "prev": false}'
+  "~/.config/eww/dashboard/scripts/player.sh")
+
+;; round player button: previous / play-pause / next
+(defwidget player-btn [icon cmd ?main ?enabled]
+  (eventbox :cursor "pointer"
+    (button :class "ctl-pbtn ${main ?: false ? 'main' : ''}"
+            :active {enabled ?: true}
+            :onclick "playerctl ${cmd} &"
+            (label :class "ctl-pbtn-icon" :text icon))))
+
+;; playback position for the dashboard's seek slider: only while the dashboard is open
+(defpoll player_pos :interval "1s" :run-while dash_open
+  :initial '{"pos": 0, "len": 0, "ptime": "", "ltime": ""}'
+  "~/.config/eww/dashboard/scripts/player.sh pos")
+
+;; dashboard: stacked card
+;;   top:    cover + title / artist / player
+;;   middle: seek slider with elapsed and total time
+;;   bottom: previous / play-pause / next, centered
+(defwidget player-card []
+  (box :class "ctl-card ctl-player" :orientation "vertical" :space-evenly false :spacing 14
+    (box :space-evenly false :spacing 16 :vexpand true
+      (box :class "ctl-art" :valign "center"
+           :style {player.art == "" ? "" : "background-image: url('${player.art}');"}
+        (label :class "ctl-art-icon" :visible {player.art == ""} :text "󰝚"))
+      (box :orientation "vertical" :space-evenly false :valign "center"
+           :hexpand true :spacing 4
+        (label :class "ctl-title" :halign "start" :limit-width 34
+               :text {player.status == "none" ? "Nothing playing" : player.title})
+        (label :class "ctl-artist" :halign "start" :limit-width 40
+               :text {player.status == "none" ? "Play something in Firefox, Spotify or mpv" :
+                      player.artist == "" ? "Unknown artist" : player.artist})
+        (label :class "ctl-source" :halign "start" :visible {player.status != "none"}
+               :text "${player.status} · ${player.player}")))
+
+    (box :class "ctl-seek-row" :space-evenly false :spacing 10
+         :visible {player.status != "none" && player_pos.len > 0}
+      (label :class "ctl-ptime" :xalign 1 :text {player_pos.ptime})
+      (scale :class "osd-scale ctl-seek" :hexpand true :valign "center"
+             :min 0 :max 101
+             :value {player_pos.len > 0 ? player_pos.pos * 100 / player_pos.len : 0}
+             :onchange "~/.config/eww/dashboard/scripts/player.sh seek {} &")
+      (label :class "ctl-ptime" :xalign 0 :text {player_pos.ltime}))
+
+    (box :halign "center" :space-evenly false :spacing 14
+         :visible {player.status != "none"}
+      (player-btn :icon "󰒮" :cmd "previous" :enabled {player.prev})
+      (player-btn :icon {player.status == "Playing" ? "󰏤" : "󰐊"}
+                  :cmd "play-pause" :main true)
+      (player-btn :icon "󰒭" :cmd "next" :enabled {player.next}))))
+
+;; panel: compact card, only while something is playing or paused
+;;   top:    cover + title / artist (full width)
+;;   bottom: previous / play-pause / next, centered
+(defwidget player-mini []
+  (box :class "tile mini-player" :orientation "vertical" :space-evenly false :spacing 8
+       :visible {player.status != "none"}
+    (box :space-evenly false :spacing 10
+      (box :class "mini-art" :valign "center"
+           :style {player.art == "" ? "" : "background-image: url('${player.art}');"})
+      (box :orientation "vertical" :space-evenly false :valign "center" :hexpand true
+        (label :class "mini-title" :halign "start" :limit-width 24 :text {player.title})
+        (label :class "mini-artist" :halign "start" :limit-width 28
+               :text {player.artist == "" ? player.player : player.artist})))
+    (box :halign "center" :space-evenly false :spacing 10
+      (player-btn :icon "󰒮" :cmd "previous" :enabled {player.prev})
+      (player-btn :icon {player.status == "Playing" ? "󰏤" : "󰐊"}
+                  :cmd "play-pause" :main true)
+      (player-btn :icon "󰒭" :cmd "next" :enabled {player.next}))))
