@@ -1,0 +1,22 @@
+(defwidget widget_quicktoggle []
+  (box :class "qt-container"
+       :orientation "horizontal"
+       :space-evenly true
+       :spacing 16
+
+       ;; --- Capture (later: opens the capture selector) ---
+       (eventbox :cursor "pointer"
+                 (button :class "qt-card screenshot"
+                         :tooltip "Capture"
+                         :onclick "~/.config/eww/panel/scripts/panel.sh close && sleep 0.4 && ~/.config/hypr/scripts/screenshot.sh region &"
+                         (box :orientation "vertical"
+                              :space-evenly false
+                              :spacing 4
+                              :valign "center"
+                              :halign "center"
+                              (label :class "qt-card-icon"
+                                     :text "󱣵"))
+                         )
+                 )
+       )
+  )

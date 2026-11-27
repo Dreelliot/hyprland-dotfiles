@@ -1,0 +1,23 @@
+@import "../theme/onedark.scss";
+
+.panel-wrapper {
+  background: transparent;
+}
+
+.panel-close-area {
+  background: transparent;
+  min-height: 20px;
+}
+
+.panel-card {
+  background-color: rgba($crust, 0.92);
+  border-radius: $rad;
+  padding: 10px;
+
+  // The 4 quick tiles: clearly lighter than the panel
+  .tile {
+    background-color: $surface1;
+    border-radius: $rad;
+    min-height: 56px;
+  }
+}

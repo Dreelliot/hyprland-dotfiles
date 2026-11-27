@@ -1,0 +1,50 @@
+@import "../../theme/onedark.scss";
+
+.audio-box {
+  padding: 0;
+
+  .audio-icon {
+    font-size: $large;
+    transition: color 0.2s ease;
+
+    &.unmuted {
+      color: $green;
+    }
+
+    &.muted {
+      color: $overlay2;
+    }
+  }
+}
+
+.mic-box {
+  padding: 0;
+
+  .mic-icon {
+    font-size: 19px;
+    transition: color 0.2s ease;
+
+    &.unmuted {
+      color: $sky;
+    }
+
+    &.muted {
+      color: $overlay2;
+    }
+  }
+}
+
+// mic is a button now: no GTK button padding, so the bar keeps its size
+button.mic-box {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+// Even spacing in the bar: mic, speaker and Wi-Fi each get the same 24px slot,
+// icon centered (the glyphs have different widths)
+.mic-icon,
+.audio-icon,
+.network-icon {
+  min-width: 24px;
+}

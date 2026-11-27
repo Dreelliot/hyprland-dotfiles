@@ -1,0 +1,205 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "async": true,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "os",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "{{ if .WSL }}WSL at {{ end }}{{.Icon}} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "session"
+          },
+          "foreground": "#61afef"
+        },
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "#56b6c2",
+          "template": "{{ .Path }} ",
+          "options": {
+            "style": "full"
+          }
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}{{ end }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#d19a66"
+        },
+        {
+          "type": "lua",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#61afef"
+        },
+        {
+          "type": "php",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#c678dd"
+        },
+        {
+          "type": "rust",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": " {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#be5046"
+        },
+        {
+          "type": "npm",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#e06c75"
+        },
+        {
+          "type": "svelte",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#e06c75"
+        },
+        {
+          "type": "react",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#56b6c2"
+        },
+        {
+          "type": "java",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": " {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#d19a66"
+        },
+        {
+          "type": "node",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#98c379"
+        },
+        {
+          "type": "unity",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": "  {{ .UnityVersion }} ",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#abb2bf"
+        },
+        {
+          "type": "java",
+          "style": "plain",
+          "powerline_symbol": "",
+          "template": " {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}",
+          "cache": {
+            "duration": "168h",
+            "strategy": "folder"
+          },
+          "foreground": "#d19a66"
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "#e5c07b",
+          "template": "{{ .HEAD }} "
+        }
+      ],
+      "newline": true
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#c678dd",
+          "template": "  {{ .FormattedMs }} ",
+          "options": {
+            "threshold": 500,
+            "style": "austin"
+          }
+        },
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "#98c379",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#e06c75{{ end }}"
+          ],
+          "template": " ●",
+          "options": {
+            "always_enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "#98c379",
+          "template": "❯ "
+        }
+      ],
+      "newline": true
+    }
+  ],
+  "transient_prompt": {
+    "template": "> "
+  }
+}

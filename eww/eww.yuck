@@ -1,0 +1,43 @@
+;; Bar, panel and corner. The dashboard is not used.
+(include "./bar/bar.yuck")
+(include "./panel/panel.yuck")
+(include "./corner/corner.yuck")
+
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0%"
+                      :y "0.5%"
+                      :width "80%"
+                      :height "0px"
+                      :anchor "top center")
+  :stacking "fg"
+  :windowtype "dock"
+  :exclusive true
+  :wm-ignore false
+  :namespace "eww-bar"
+  (widget_bar))
+
+;; --- PANEL (opened by the bar cog; right edge under the cog: the bar leaves 10% each side) ---
+(defwindow window_panel
+  :monitor 0
+  :geometry (geometry :x "10%"
+                      :y "6px"
+                      :width "260px"
+                      :height "0px"
+                      :anchor "top right")
+  :stacking "fg"
+  :namespace "eww-panel"
+  (widget_panel))
+
+  ;; --- PANEL CLICK-CATCHER (invisible, full screen, closes the panel) ---
+(defwindow panel_closer
+  :monitor 0
+  :geometry (geometry :x "0px"
+                      :y "0px"
+                      :width "100%"
+                      :height "100%"
+                      :anchor "top left")
+  :stacking "fg"
+  :focusable false
+  :namespace "eww-panel-closer"
+  (eventbox :onclick "~/.config/eww/panel/scripts/panel.sh close"))

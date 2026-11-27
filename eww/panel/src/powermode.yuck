@@ -1,0 +1,14 @@
+;; Power mode tile: power-saver / balanced / performance (power-profiles-daemon)
+;; Read only while the panel is open (panel_open is set by panel.sh).
+(defpoll power_profile :interval "5s"
+  :run-while panel_open
+  :initial "balanced"
+  "powerprofilesctl get")
+
+(defwidget widget_powermode []
+  (eventbox :cursor "pointer"
+            (button :class "pm-btn ${power_profile}"
+                    :tooltip "Power mode: ${power_profile == 'power-saver' ? 'Power saver' : power_profile == 'performance' ? 'Performance' : 'Balanced'} (click to change)"
+                    :onclick "~/.config/eww/panel/scripts/powermode.sh &"
+                    (label :class "pm-icon"
+                           :text {power_profile == "power-saver" ? "󰌪" : power_profile == "performance" ? "󱐋" : "󰾅"}))))

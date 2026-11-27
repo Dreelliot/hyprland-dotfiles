@@ -1,0 +1,38 @@
+/* One Dark for GTK3 apps. GTK3's Adwaita reads these named colors,
+   so redefining them recolors the whole theme.
+   Same palette as eww (~/.config/eww/theme/onedark.scss). Undo: delete this file. */
+
+@define-color theme_bg_color #282c34;
+@define-color theme_fg_color #abb2bf;
+@define-color theme_base_color #282c34;
+@define-color theme_text_color #abb2bf;
+@define-color theme_selected_bg_color #61afef;
+@define-color theme_selected_fg_color #21252b;
+@define-color insensitive_bg_color #282c34;
+@define-color insensitive_fg_color #5c6370;
+@define-color insensitive_base_color #282c34;
+@define-color theme_unfocused_bg_color #282c34;
+@define-color theme_unfocused_fg_color #abb2bf;
+@define-color theme_unfocused_base_color #282c34;
+@define-color theme_unfocused_text_color #abb2bf;
+@define-color theme_unfocused_selected_bg_color #4b5263;
+@define-color theme_unfocused_selected_fg_color #abb2bf;
+@define-color borders #3e4451;
+@define-color unfocused_borders #3e4451;
+@define-color warning_color #e5c07b;
+@define-color error_color #e06c75;
+@define-color success_color #98c379;
+
+headerbar,
+.titlebar {
+  background-image: none;
+  background-color: #21252b;
+  color: #abb2bf;
+  box-shadow: none;
+}
+
+tooltip,
+tooltip.background {
+  background-color: #21252b;
+  color: #abb2bf;
+}

@@ -1,0 +1,16 @@
+(deflisten notif_state
+  :initial '{"icon": "󰂚", "class": "empty", "count": 0}'
+  "bash ~/.config/eww/bar/scripts/notification_listen.sh")
+
+(defwidget widget_notification []
+  (eventbox :cursor "pointer"
+    (box :class "notif-box ${notif_state.class}"
+         :hexpand false
+         :space-evenly false
+         :tooltip "${notif_state.count} notifications: click to open the list, right-click to clear all"
+         (button :onclick "~/.config/eww/bar/scripts/notifications.sh &"
+                 :onrightclick "dunstctl history-clear && dunstctl close-all"
+                 (label :text {notif_state.icon}))
+    )
+  )
+)

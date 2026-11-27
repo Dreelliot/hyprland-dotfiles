@@ -1,0 +1,101 @@
+/* Notification center (eww/bar/scripts/notifications.sh): same look as the eww panel.
+   Position comes from the script (right edge under the bar's cog, just below the bar). */
+
+* {
+    font:             "FiraCode Nerd Font 10";
+    bg:               rgba(27, 31, 35, 92%);   /* crust, like the panel */
+    row:              #313640;                 /* surface0 */
+    row-hover:        #3e4451;                 /* surface1 */
+    fg:               #abb2bf;
+    dim:              #7f848e;
+    red:              #e06c75;
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    location:         north east;
+    anchor:           north east;
+    width:            460px;
+    padding:          12px;
+    border-radius:    14px;
+    background-color: @bg;
+}
+
+mainbox {
+    spacing:  8px;
+    children: [ inputbar, message, listview ];
+}
+
+/* header: just the title, no search box */
+inputbar {
+    children: [ prompt ];
+    padding:  0 2px 2px 4px;
+}
+
+prompt {
+    font:       "FiraCode Nerd Font Bold 11";
+    text-color: @fg;
+}
+
+message {
+    padding: 0 4px;
+}
+
+textbox {
+    font:       "FiraCode Nerd Font 9";
+    text-color: @dim;
+}
+
+/* grows with the list up to 12 rows (~620px like the mixer), then scrolls */
+listview {
+    lines:        12;
+    dynamic:      true;
+    fixed-height: false;
+    spacing:      4px;
+    scrollbar:    true;
+    cycle:        false;
+}
+
+scrollbar {
+    handle-width:     4px;
+    handle-color:     #4b5263;
+    background-color: transparent;
+    border-radius:    99px;
+    margin:           0 0 0 4px;
+}
+
+element {
+    padding:          8px 10px;
+    spacing:          10px;
+    border-radius:    10px;
+    background-color: @row;
+    cursor:           pointer;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @row-hover;
+}
+
+element-icon {
+    size:   22px;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    cursor:         inherit;
+    text-color:     inherit;
+}
+
+/* "Clear all" row */
+element normal.active,
+element selected.active,
+element alternate.active {
+    text-color: @red;
+}
+
+element-text.active {
+    horizontal-align: 0.5;
+}

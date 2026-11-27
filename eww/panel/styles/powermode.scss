@@ -1,0 +1,24 @@
+@import "../../theme/onedark.scss";
+
+// Power mode tile: icon color follows the mode
+.pm-btn {
+  border-radius: $rad;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba($text, 0.06);
+  }
+
+  .pm-icon {
+    font-size: 22px;
+    color: $blue;
+  }
+
+  &.power-saver .pm-icon {
+    color: $green;
+  }
+
+  &.performance .pm-icon {
+    color: $peach;
+  }
+}

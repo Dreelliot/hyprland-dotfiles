@@ -1,0 +1,10 @@
+* {
+    bg:                 rgba(40, 44, 52, 0.95);
+    bg-element:         rgba(255, 255, 255, 0.00);
+    bg-selected:        #56b6c2;
+    fg:                 #abb2bf;
+    fg-muted:           #9ba2af;
+    fg-prompt:          #61afef;
+    fg-selected:        #1b1f23;
+    placeholder-clr:    rgba(171, 178, 191, 0.5);
+}

@@ -1,0 +1,90 @@
+(defvar bt_paired "[]")
+(defvar bt_nearby "[]")
+
+;; one row in the list; click = connect / disconnect / pair (see connect_bluetooth.sh)
+(defwidget bt-entry [device]
+  (box :class "bluetooth-entry ${device.connected ? 'is-connected' : ''}"
+       :orientation "horizontal"
+       :space-evenly false
+
+       ;; main area: connect / disconnect / pair
+       (eventbox :cursor "pointer"
+                 :hexpand true
+                 (button :class "entry-main"
+                         :tooltip {device.connected ? "Click to disconnect" : device.paired ? "Click to connect" : "Click to pair"}
+                         :onclick "~/.config/eww/corner/scripts/connect_bluetooth.sh ${device.mac} &"
+                         (box :orientation "horizontal"
+                              :space-evenly false
+                              :spacing 12
+                              (label :class "bluetooth-icon"
+                                     :text {device.icon})
+                              (label :class "bluetooth-name"
+                                     :hexpand true
+                                     :xalign 0
+                                     :limit-width 20
+                                     :text {device.name})
+                              (label :class "bluetooth-state"
+                                     :visible {device.connected}
+                                     :text "Connected"))))
+
+       ;; forget (paired devices only): first click asks, second click unpairs
+       (eventbox :cursor "pointer"
+                 :visible {device.paired}
+                 (button :class "forget-btn ${forget_pending == device.mac ? 'confirm' : ''}"
+                         :tooltip {forget_pending == device.mac ? "Click again to forget" : "Forget this device"}
+                         :onclick {forget_pending == device.mac ? "~/.config/eww/corner/scripts/connect_bluetooth.sh ${device.mac} forget &" : "eww update forget_pending=${device.mac}"}
+                         (label :text {forget_pending == device.mac ? "Forget?" : "󰅖"})))))
+
+(defwidget bluetooth_popup []
+  (box :orientation "vertical"
+       :class "bluetooth-dropdown"
+       :space-evenly false
+       (box :orientation "horizontal"
+            :class "popup-header"
+            :space-evenly false
+            (label :class "popup-title"
+                   :hexpand true
+                   :xalign 0
+                   :text "Bluetooth")
+            (eventbox :cursor "pointer"
+                      (button :class "close-btn"
+                              :onclick "eww close bluetooth_popup"
+                              (label :text "󰅖"))))
+
+       (scroll :vscroll true
+               :hscroll false
+               :vexpand true
+               (box :orientation "vertical"
+                    :space-evenly false
+                    :spacing 4
+
+                    (box :orientation "vertical"
+                         :space-evenly false
+                         :spacing 4
+                         :visible {arraylength(bt_paired) > 0}
+                         (label :class "section-title"
+                                :xalign 0
+                                :text "My devices")
+                         (box :orientation "vertical"
+                              :space-evenly false
+                              :spacing 4
+                              (for device in bt_paired
+                                   (bt-entry :device device))))
+
+                    (box :orientation "vertical"
+                         :space-evenly false
+                         :spacing 4
+                         :visible {arraylength(bt_nearby) > 0}
+                         (label :class "section-title"
+                                :xalign 0
+                                :text "Nearby")
+                         (box :orientation "vertical"
+                              :space-evenly false
+                              :spacing 4
+                              (for device in bt_nearby
+                                   (bt-entry :device device))))
+
+                    (label :class "empty-hint"
+                           :visible {arraylength(bt_paired) == 0 && arraylength(bt_nearby) == 0}
+                           :wrap true
+                           :text "No devices yet. Turn Bluetooth on and put a device in pairing mode.")))))

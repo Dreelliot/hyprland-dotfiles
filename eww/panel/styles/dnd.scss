@@ -1,0 +1,59 @@
+@import "../../theme/onedark.scss";
+
+.dnd-btn {
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+
+  .dnd-box {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 99px;
+    transition: background-color 0.15s ease;
+
+    .dnd-icon {
+      font-size: 18px;
+      // the bell glyph sits ~0.7px up-left of center; nudge 1px right and down
+      padding: 1px 0 0 1px;
+    }
+  }
+
+  &.dnd-on {
+    .dnd-box {
+      background-image: linear-gradient(to right, $red, $maroon);
+
+      .dnd-icon {
+        color: rgba($mantle, 0.95);
+      }
+    }
+
+    &:hover {
+      .dnd-box {
+        background-color: $maroon;
+      }
+    }
+  }
+
+  &.dnd-off {
+    // no circle while off; it appears only when DND is on
+    .dnd-box {
+      background-color: transparent;
+
+      .dnd-icon {
+        color: $lavender;
+      }
+    }
+
+    &:hover {
+      .dnd-box {
+        background-color: rgba($text, 0.12);
+      }
+    }
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: bold;
+    color: $text;
+  }
+}

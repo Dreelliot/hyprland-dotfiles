@@ -1,0 +1,91 @@
+@import "../../theme/onedark.scss";
+
+.wifi-card {
+  background: transparent;
+
+  button {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .left-action {
+    padding: 12px;
+
+    .wifi-icon {
+      font-size: 22px;
+      transition: color 0.2s ease;
+    }
+  }
+
+  .sep {
+    color: $overlay0;
+    font-size: $normal;
+  }
+
+  // secondary button (popup arrow): no box, only a highlight on hover
+  .right-action {
+    margin: 10px 6px;
+    padding: 0 2px;
+    min-width: 18px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition: background-color 0.15s ease;
+
+    .arrow {
+      font-size: $normal;
+      color: $text;
+    }
+
+    &:hover {
+      background-color: rgba($text, 0.18);
+    }
+  }
+
+  &.is-on {
+    .wifi-icon {
+      color: $blue;
+    }
+
+    .left-action:hover {
+      .wifi-icon {
+        color: rgba($blue, 0.7);
+      }
+    }
+  }
+
+  &.is-not-connected {
+    .wifi-icon {
+      color: $peach;
+    }
+
+    .left-action:hover {
+      .wifi-icon {
+        color: rgba($peach, 0.7);
+      }
+    }
+  }
+
+  &.is-off {
+    .wifi-icon {
+      color: rgba($overlay2, 0.30);
+    }
+
+    .left-action:hover {
+      .wifi-icon {
+        color: $text;
+      }
+    }
+  }
+}
+
+.wifi-title {
+  font-weight: bold;
+  font-size: $xsmall;
+  color: $text;
+}
+
+.wifi-ssid {
+  font-size: 8px;
+  color: $subtext1;
+}

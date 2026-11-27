@@ -1,0 +1,30 @@
+(include "./panel/src/bluetooth.yuck")
+(include "./panel/src/dnd.yuck")
+(include "./panel/src/network.yuck")
+(include "./panel/src/quicktoggle.yuck")
+(include "./panel/src/sliders.yuck")
+(include "./panel/src/powermode.yuck")
+
+(defwidget widget_panel []
+  (box :class "panel-card"
+       :orientation "vertical"
+       :space-evenly false
+       :spacing 10
+
+       ;; Row 1: wide tiles with a > popup button
+       (box :orientation "horizontal"
+            :space-evenly true
+            :spacing 10
+            (box :class "tile" (widget_wifi))
+            (box :class "tile" (widget_bluetooth)))
+
+       ;; Row 2: small icon tiles
+       (box :orientation "horizontal"
+            :space-evenly true
+            :spacing 10
+            (box :class "tile" (widget_dnd))
+            (box :class "tile" (widget_quicktoggle))
+            (box :class "tile" (widget_powermode)))
+
+       (widget_sliders))
+  )

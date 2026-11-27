@@ -1,0 +1,11 @@
+[Unit]
+Description=Show text consoles (ly) on the external monitor when docked
+After=systemd-modules-load.service systemd-udev-trigger.service
+Before=ly@tty2.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/console-to-monitor
+
+[Install]
+WantedBy=multi-user.target

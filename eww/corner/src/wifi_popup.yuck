@@ -1,0 +1,96 @@
+(defvar wifi_known "[]")
+(defvar wifi_available "[]")
+
+;; one row in the list; click = connect / disconnect (see connect_wifi.sh)
+(defwidget wifi-entry [net]
+  (box :class "wifi-entry ${net.connected ? 'is-connected' : ''} ${net.inrange ? '' : 'is-away'}"
+       :orientation "horizontal"
+       :space-evenly false
+
+       ;; main area: connect / disconnect (does nothing when out of range)
+       (eventbox :cursor {net.inrange ? "pointer" : "default"}
+                 :hexpand true
+                 (button :class "entry-main"
+                         :tooltip {!net.inrange ? "Not in range" : net.connected ? "Click to disconnect" : "Click to connect"}
+                         :onclick {net.inrange ? "~/.config/eww/corner/scripts/connect_wifi.sh ${net.id} &" : ""}
+                         (box :orientation "horizontal"
+                              :space-evenly false
+                              :spacing 12
+                              (label :class "wifi-icon"
+                                     :text {net.icon})
+                              (label :class "wifi-name"
+                                     :hexpand true
+                                     :xalign 0
+                                     :limit-width 20
+                                     :text {net.ssid})
+                              (label :class "wifi-state"
+                                     :visible {net.connected}
+                                     :text "Connected")
+                              (label :class "wifi-away"
+                                     :visible {!net.inrange}
+                                     :text "Not in range")
+                              (label :class "wifi-lock"
+                                     :visible {net.secure && !net.saved}
+                                     :text "󰌾"))))
+
+       ;; forget (saved networks only): first click asks, second click forgets
+       (eventbox :cursor "pointer"
+                 :visible {net.saved}
+                 (button :class "forget-btn ${forget_pending == net.id ? 'confirm' : ''}"
+                         :tooltip {forget_pending == net.id ? "Click again to forget" : "Forget this network"}
+                         :onclick {forget_pending == net.id ? "~/.config/eww/corner/scripts/connect_wifi.sh ${net.id} forget &" : "eww update forget_pending=${net.id}"}
+                         (label :text {forget_pending == net.id ? "Forget?" : "󰅖"})))))
+
+(defwidget wifi_popup []
+  (box :orientation "vertical"
+       :class "wifi-dropdown"
+       :space-evenly false
+       (box :orientation "horizontal"
+            :class "popup-header"
+            :space-evenly false
+            (label :class "popup-title"
+                   :hexpand true
+                   :xalign 0
+                   :text "Wi-Fi")
+            (eventbox :cursor "pointer"
+                      (button :class "close-btn"
+                              :onclick "eww close wifi_popup"
+                              (label :text "󰅖"))))
+
+       (scroll :vscroll true
+               :hscroll false
+               :vexpand true
+               (box :orientation "vertical"
+                    :space-evenly false
+                    :spacing 4
+
+                    (box :orientation "vertical"
+                         :space-evenly false
+                         :spacing 4
+                         :visible {arraylength(wifi_known) > 0}
+                         (label :class "section-title"
+                                :xalign 0
+                                :text "Known")
+                         (box :orientation "vertical"
+                              :space-evenly false
+                              :spacing 4
+                              (for net in wifi_known
+                                   (wifi-entry :net net))))
+
+                    (box :orientation "vertical"
+                         :space-evenly false
+                         :spacing 4
+                         :visible {arraylength(wifi_available) > 0}
+                         (label :class "section-title"
+                                :xalign 0
+                                :text "Available")
+                         (box :orientation "vertical"
+                              :space-evenly false
+                              :spacing 4
+                              (for net in wifi_available
+                                   (wifi-entry :net net))))
+
+                    (label :class "empty-hint"
+                           :visible {arraylength(wifi_known) == 0 && arraylength(wifi_available) == 0}
+                           :wrap true
+                           :text "No networks found. Is Wi-Fi turned on?")))))

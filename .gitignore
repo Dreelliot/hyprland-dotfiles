@@ -1,0 +1,29 @@
+# Whitelist: ignore everything in ~/.config, then re-include only these configs.
+# New apps' data (browser profiles, caches, cookies) never gets committed by accident.
+/*
+
+!/.gitignore
+!/README.md
+!/LICENSE-athena-eww
+!/system/
+
+!/hypr/
+!/eww/
+!/rofi/
+!/dunst/
+!/kitty/
+!/oh-my-posh/
+!/helix/
+!/superfile/
+!/gtk-3.0/
+!/gtk-4.0/
+!/wireplumber/
+!/mimeapps.list
+!/pacman/
+
+# Never, even inside the folders above
+*.bak
+*.bak-*
+*.orig
+*.log
+/helix/runtime/

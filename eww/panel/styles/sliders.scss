@@ -1,0 +1,65 @@
+@import "../../theme/onedark.scss";
+
+.slider-wrapper {
+  background-color: $surface1;
+  padding: 12px;
+  border-radius: $rad;
+
+  .slider-title {
+    font-size: $normal;
+    color: $text;
+  }
+
+  .slider-icon {
+    font-size: $larger;
+    margin: 0 10px 0 2px;
+
+    &.volume {
+      color: $teal;
+    }
+
+    &.brightness {
+      color: $yellow;
+    }
+  }
+
+  .osd-scale {
+    // GTK's theme pads sliders 12px each side; 8px is enough for the 16px knob
+    padding: 0 8px;
+
+    trough {
+      background-color: $trough;
+      border-radius: 10px;
+      min-height: 10px;
+    }
+
+    highlight {
+      border-radius: 10px;
+      min-height: 8px;
+    }
+
+    &.volume highlight {
+      background-image: linear-gradient(to right, $teal, $blue);
+    }
+
+    &.brightness highlight {
+      background-image: linear-gradient(to right, $yellow, $peach);
+    }
+
+    slider {
+      background-color: $text;
+      border-radius: 50%;
+      min-height: 16px;
+      min-width: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  // percentage after each slider; fixed width so the slider does not jump
+  .slider-value {
+    min-width: 30px;
+    margin-left: -8px;
+    font-size: $small;
+    color: $subtext1;
+  }
+}

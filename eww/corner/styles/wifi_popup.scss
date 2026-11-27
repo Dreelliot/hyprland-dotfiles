@@ -1,0 +1,132 @@
+@import "../../theme/onedark.scss";
+
+// Same look as the Bluetooth popup and the panel: dark card, lighter rows
+.wifi-dropdown {
+  background-color: rgba($crust, 0.92);
+  padding: 12px;
+  border-radius: $rad;
+
+  .popup-header {
+    margin: 0 2px 8px 4px;
+
+    .popup-title {
+      font-size: $normal;
+      font-weight: bold;
+      color: $text;
+    }
+
+    .close-btn {
+      min-width: 22px;
+      min-height: 22px;
+      border-radius: 8px;
+      color: rgba($text, 0.4);
+      background: transparent;
+      transition: all 0.15s ease;
+
+      &:hover {
+        color: $red;
+        background-color: rgba($text, 0.08);
+      }
+    }
+  }
+
+  .section-title {
+    font-size: $xsmall;
+    font-weight: bold;
+    color: $overlay1;
+    margin: 6px 4px 2px 4px;
+  }
+
+  .empty-hint {
+    font-size: $small;
+    color: $overlay1;
+    margin: 12px 4px;
+  }
+
+  // one row: main area (connect) + forget button
+  .wifi-entry {
+    border-radius: 10px;
+    background-color: $surface0;
+
+    .entry-main {
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: $surface1;
+      }
+    }
+
+    .forget-btn {
+      padding: 0 10px;
+      border-radius: 10px;
+      font-family: "FiraCode Nerd Font Propo";
+      font-size: $small;
+      color: $overlay1;
+      transition: all 0.15s ease;
+
+      &:hover {
+        color: $red;
+        background-color: rgba($text, 0.08);
+      }
+
+      &.confirm {
+        font-family: "FiraCode Nerd Font";
+        font-size: $xsmall;
+        font-weight: bold;
+        color: $red;
+      }
+    }
+
+    .wifi-icon,
+    .wifi-lock {
+      font-family: "FiraCode Nerd Font Propo";
+      color: $overlay2;
+    }
+
+    .wifi-icon {
+      font-size: 18px;
+    }
+
+    .wifi-lock {
+      font-size: $small;
+    }
+
+    .wifi-name {
+      font-size: $small;
+      color: $text;
+    }
+
+    .wifi-state {
+      font-size: $xsmall;
+      color: $green;
+    }
+
+    &.is-connected {
+      .wifi-icon {
+        color: $blue;
+      }
+    }
+
+    // saved but out of range: dimmed, not clickable
+    &.is-away {
+      .wifi-icon {
+        color: $overlay0;
+      }
+
+      .wifi-name {
+        color: $overlay1;
+      }
+
+      .entry-main:hover {
+        background-color: transparent;
+      }
+    }
+
+    .wifi-away {
+      font-size: $xsmall;
+      color: $overlay1;
+    }
+  }
+}

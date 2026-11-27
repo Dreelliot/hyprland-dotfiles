@@ -1,0 +1,23 @@
+@import "theme/manifest.scss";
+
+* {
+  font-family: "FiraCode Nerd Font";
+}
+
+window {
+  background-color: transparent;
+}
+
+button {
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+// Nerd Font icons: the "Propo" variant reserves each icon's real width, so centering works
+.wifi-icon, .bt-icon, .dnd-icon, .qt-card-icon, .arrow, .pm-icon,
+.network-icon, .audio-icon, .mic-icon {
+  font-family: "FiraCode Nerd Font Propo";
+}

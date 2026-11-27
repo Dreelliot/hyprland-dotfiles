@@ -1,0 +1,31 @@
+(deflisten bluetooth_data
+  :initial '{"status": "disconnected", "device": "Off", "icon": "󰂲"}'
+  "~/.config/eww/panel/scripts/bluetooth.sh")
+
+(defwidget widget_bluetooth []
+  (box :class "bt-card ${bluetooth_data.status == 'disconnected' ? 'is-off' :
+       bluetooth_data.status == 'not-connected' ? 'is-not-connected' : 'is-on'}"
+       :space-evenly true
+
+       ;; overlay: the toggle fills the whole tile (icon centered on the tile),
+       ;; the "| >" popup arrow floats on top at the right edge
+       (overlay :hexpand true
+                (eventbox :cursor "pointer"
+                          :hexpand true
+                          (button :class "left-action"
+                                  :tooltip "Bluetooth: ${bluetooth_data.device}"
+                                  :onclick "~/.config/eww/panel/scripts/bluetooth.sh toggle &"
+                                  (label :class "bt-icon"
+                                         :halign "center"
+                                         :text {bluetooth_data.icon})))
+
+                ;; secondary button: opens the bluetooth list popup
+                (eventbox :cursor "pointer"
+                          :halign "end"
+                          (button :class "right-action"
+                                  :tooltip "Bluetooth devices"
+                                  :onclick "~/.config/eww/corner/scripts/toggle_popup.sh bluetooth &"
+                                  (label :class "arrow"
+                                         :text "󰅂"))))
+       )
+  )

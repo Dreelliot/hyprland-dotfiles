@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# console-to-monitor - at boot, if a monitor is connected to the NVIDIA GPU,
+# draw text consoles tty2-6 (ly runs on tty2) on NVIDIA's framebuffer.
+# tty1 stays on the laptop screen as a fallback login.
+import fcntl
+import glob
+import os
+import struct
+import time
+
+FBIOPUT_CON2FBMAP = 0x4610
+NVIDIA_PCI = "0000:01:00.0"
+
+
+def nvidia_card():
+    for card in glob.glob("/sys/class/drm/card[0-9]"):
+        dev = os.path.realpath(card + "/device")
+        if os.path.basename(dev) == NVIDIA_PCI:
+            return os.path.basename(card)
+    return None
+
+
+def nvidia_fb():
+    with open("/proc/fb") as f:
+        for line in f:
+            num, name = line.split(maxsplit=1)
+            if name.startswith("nvidia"):
+                return int(num)
+    return None
+
+
+def monitor_connected(card):
+    for port in ("DP-1", "HDMI-A-1"):
+        try:
+            with open(f"/sys/class/drm/{card}-{port}/status") as f:
+                if f.read().strip() == "connected":
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+# the NVIDIA driver can need a few seconds at boot
+for _ in range(20):
+    card, fb = nvidia_card(), nvidia_fb()
+    if card and fb is not None:
+        break
+    time.sleep(0.5)
+else:
+    raise SystemExit("NVIDIA framebuffer not found; consoles stay on the laptop")
+
+if not monitor_connected(card):
+    raise SystemExit(0)
+
+with open("/dev/fb0", "rb") as f:
+    for console in range(2, 7):
+        fcntl.ioctl(f, FBIOPUT_CON2FBMAP, struct.pack("II", console, fb))
+print(f"tty2-6 moved to fb{fb} ({card}, external monitor)")
