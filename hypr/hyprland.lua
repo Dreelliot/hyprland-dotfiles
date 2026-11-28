@@ -43,6 +43,16 @@ local function nvidia_display_connected()
     return false
 end
 
+-- On battery the laptop screen runs at 60 Hz (saves 1-2 W), on the charger at 144 Hz.
+-- power-auto.sh reloads the config when the charger is plugged in or out.
+local function on_ac()
+    local f = io.open("/sys/class/power_supply/ADP1/online")
+    if not f then return true end
+    local v = f:read("*l")
+    f:close()
+    return v == "1"
+end
+
 local docked = nvidia_display_connected()
 
 -- Any other screen: sensible defaults
@@ -53,7 +63,7 @@ if docked then
     -- LG ULTRAGEAR+ 45" 5K2K: scale 1.25 = 4096x1728 workspace
     hl.monitor({ output = "DP-1", mode = "5120x2160@165", position = "0x0", scale = 1.25 })
 else
-    hl.monitor({ output = "eDP-1", mode = "1920x1200@144", position = "0x0", scale = 1.5 })
+    hl.monitor({ output = "eDP-1", mode = "1920x1200@" .. (on_ac() and 144 or 60), position = "0x0", scale = 1.5 })
 end
 
 -- Plugging a monitor in or out: switch screens and reopen the bar
@@ -68,7 +78,6 @@ hl.on("monitor.removed", function() hl.exec_cmd("~/.config/hypr/scripts/display-
 local terminal    = "kitty"
 local fileManager = "kitty -e spf"
 local menu        = "rofi -show drun"
-
 
 -------------------
 ---- AUTOSTART ----
@@ -89,6 +98,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprsunset -i")  -- no color filter; hypridle uses it to dim the image
+     hl.exec_cmd("~/.config/hypr/scripts/power-auto.sh")  -- profile + refresh rate follow the charger
 end)
 
 
@@ -321,6 +331,10 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))  -- lock (hypridle runs hyprlock)
+
+-- Fullscreen Maximize toggle
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

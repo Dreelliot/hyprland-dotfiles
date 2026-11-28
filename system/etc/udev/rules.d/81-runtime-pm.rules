@@ -1,0 +1,4 @@
+# Runtime power management for every PCI device (powertop's "Runtime PM" tunables)
+ACTION=="add|bind", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"
+# MSI MysticLight keyboard RGB controller (1462:1601): let it autosuspend
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1462", ATTR{idProduct}=="1601", TEST=="power/control", ATTR{power/control}="auto"

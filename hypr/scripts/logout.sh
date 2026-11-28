@@ -9,6 +9,7 @@ pkill -f "wl-paste --watch cliphist"
 eww kill 2>/dev/null
 pkill -x dunst
 pkill -x awww-daemon
+pkill -f power-auto.sh
 
 case "${1:-logout}" in
 poweroff) exec hyprshutdown -t "Shutting down..." -p "systemctl poweroff" ;;
