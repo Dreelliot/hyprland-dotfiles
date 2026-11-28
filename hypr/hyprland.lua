@@ -77,7 +77,7 @@ hl.on("monitor.removed", function() hl.exec_cmd("~/.config/hypr/scripts/display-
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "kitty -e spf"
-local menu        = "rofi -show drun"
+local menu        = "~/.config/rofi/apps.sh"   -- rofi app list; picked apps open on an empty workspace
 
 -------------------
 ---- AUTOSTART ----

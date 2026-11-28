@@ -40,7 +40,7 @@ The laptop screen and the monitor are **never used together**.
 | Keys | Action |
 |---|---|
 | `Super+Q` | kitty |
-| `Super+R` | rofi |
+| `Super+R` | rofi app list; the app opens on an empty workspace (`rofi/apps.sh`) |
 | `Super+E` | superfile |
 | `Super+C` | close window |
 | `Super+M` | log out (`logout.sh`: stops daemons, then hyprshutdown) |
@@ -240,6 +240,8 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   uses `rmmod` for exactly the four NVIDIA modules.
 - **Text consoles are tied to a GPU's framebuffer.** ly runs on tty2; `console-to-monitor` moves tty2-6 to the
   screen in use, or ly draws on a monitor that isn't there.
+- **rofi's app list (drun) ignores `-run-command`** and starts apps itself; also, rofi runs commands without a
+  shell, so `~` isn't expanded there. `rofi/apps.sh` waits for the next new window after you pick an app instead.
 
 ## Resume here (2026-11-27)
 
