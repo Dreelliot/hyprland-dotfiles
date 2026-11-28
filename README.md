@@ -169,6 +169,10 @@ Idle on battery went from **20.8 W to about 6 W** (laptop screen, Wi-Fi, nothing
 
 ## System files (outside `~/.config`)
 
+zsh reads its config from `zsh/` because of one line in `~/.zshenv` (outside the repo; recreate it on a new
+machine): `echo 'export ZDOTDIR="$HOME/.config/zsh"' > ~/.zshenv`. History stays in `~/.zsh_history`,
+the completion cache in `~/.cache/zsh/`.
+
 Copies live in `system/`, mirroring their real paths. `system/power-setup.sh` installs the power part
 (`sudo bash system/power-setup.sh`, then reboot; `... undo` reverts).
 
@@ -298,4 +302,3 @@ only while that page shows.
 - [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
 - [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
 - [ ] Confirm: clicking a workspace dot switches workspace; `Super+R` shows rofi in One Dark
-- [ ] `~/.zshrc` is outside this repo (move it to `zsh/` and symlink, or keep a copy)

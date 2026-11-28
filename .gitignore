@@ -20,6 +20,7 @@
 !/wireplumber/
 !/mimeapps.list
 !/pacman/
+!/zsh/
 
 # Never, even inside the folders above
 *.bak
