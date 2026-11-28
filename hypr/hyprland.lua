@@ -91,14 +91,24 @@ local menu        = "rofi -show drun"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("dunst")
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- the polkit agent is a systemd service and doesn't see hl.env: give it the Intel-only EGL
+    -- setting when undocked (otherwise it opens the NVIDIA GPU just to probe it)
+    if docked then
+        hl.exec_cmd("sh -c 'systemctl --user unset-environment __EGL_VENDOR_LIBRARY_FILENAMES; systemctl --user start hyprpolkitagent'")
+    else
+        hl.exec_cmd("sh -c 'systemctl --user set-environment __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json; systemctl --user start hyprpolkitagent'")
+    end
     hl.exec_cmd("sh -c 'eww daemon && sleep 1 && eww open-many bar window_power'")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sh -c 'sleep 1 && awww restore'")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprsunset -i")  -- no color filter; hypridle uses it to dim the image
-     hl.exec_cmd("~/.config/hypr/scripts/power-auto.sh")  -- profile + refresh rate follow the charger
+    hl.exec_cmd("~/.config/hypr/scripts/power-auto.sh")  -- profile + refresh rate follow the charger
+    -- undocked: switch the NVIDIA GPU fully off (~8 W less at idle); logout.sh turns it back on
+    if not docked then
+        hl.exec_cmd("~/.config/hypr/scripts/gpu-off.sh")
+    end
 end)
 
 
@@ -106,13 +116,24 @@ end)
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 
--- GPU order (only read when Hyprland starts):
---   docked -> NVIDIA first: it draws the monitor directly
---   laptop -> Intel first: cooler, NVIDIA stays idle
-if docked then
+-- GPU order. Hyprland picks its GPU once, when it starts, and keeps it until logout, so
+-- everything here follows the GPU it STARTED with (HYPR_START_GPU, set on the first load and
+-- kept by every reload), not whether the monitor is plugged in right now.
+--   started docked -> NVIDIA first: it draws the monitor directly
+--   started laptop -> Intel only, and apps may not open the NVIDIA GPU, so gpu-off.sh can
+--                     switch it off (see autostart)
+local start_gpu = os.getenv("HYPR_START_GPU")
+if not start_gpu then
+    start_gpu = docked and "nvidia" or "intel"
+    hl.env("HYPR_START_GPU", start_gpu)
+end
+
+if start_gpu == "nvidia" then
     hl.env("AQ_DRM_DEVICES", "/dev/dri/nvidia-dgpu:/dev/dri/intel-igpu")
+    hl.env("__EGL_VENDOR_LIBRARY_FILENAMES", "/usr/share/glvnd/egl_vendor.d/10_nvidia.json:/usr/share/glvnd/egl_vendor.d/50_mesa.json")
 else
-    hl.env("AQ_DRM_DEVICES", "/dev/dri/intel-igpu:/dev/dri/nvidia-dgpu")
+    hl.env("AQ_DRM_DEVICES", "/dev/dri/intel-igpu")
+    hl.env("__EGL_VENDOR_LIBRARY_FILENAMES", "/usr/share/glvnd/egl_vendor.d/50_mesa.json")
 end
 
 -----------------------

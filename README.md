@@ -136,11 +136,36 @@ thing visible after waking.
 
 ## Power and GPUs
 
-- `power-profiles-daemon` (needs `python-gobject` for `powerprofilesctl`); panel tile cycles the modes.
-- **Deep sleep** (ACPI S3) instead of s2idle; NVIDIA suspend/resume services enabled.
-- The NVIDIA GPU **cannot power off at runtime** on this laptop ("Runtime D3: Not supported", the PCIe root
-  port has no ACPI power resources). It idles in P8 at about 2.5 W. `prime-run <app>` runs apps on it.
+Idle on battery went from **20.8 W to about 6 W** (laptop screen, Wi-Fi, nothing running). Measure with
+`sudo turbostat --quiet --Summary --show PkgWatt,Pkg%pc2,Pkg%pc3,Pkg%pc6,Pkg%pc8 --interval 30 --num_iterations 1`
+(the CPU package should reach PC8) and the battery loop (`current_now` x `voltage_now`, charger unplugged).
+
+| Change | Saves |
+|---|---|
+| BIOS 11C, **Native ASPM = Enabled** (Advanced > RC ACPI Settings): Linux controls PCIe link power, SSDs reach L1.2 | ~2 W, needed for deep idle |
+| Runtime power management for every PCI device, `powersupersave` ASPM, audio codec power save, NMI watchdog off | ~2 W |
+| `power-auto.sh`: power-saver + 60 Hz on battery, balanced + 144 Hz on the charger | ~1 W |
+| **NVIDIA GPU switched off when undocked** (`gpu-power off`) | ~8 W, lets the CPU reach PC8 |
+| `intel-media-driver`: Firefox decodes video on the Intel GPU (`about:support` HARDWARE_VIDEO_DECODING) | 40% CPU less while watching |
+
+- **The NVIDIA GPU can't power itself off** ("Runtime D3: Not supported": MSI's firmware lacks it, its link
+  has no ASPM). Awake it costs ~8 W and keeps the CPU package at PC3. So when undocked it is detached instead:
+  - Hyprland records the GPU it started with (`HYPR_START_GPU`) and keeps every graphics setting on that GPU
+    until logout. Started undocked: Intel only (`AQ_DRM_DEVICES`, `__EGL_VENDOR_LIBRARY_FILENAMES` = Mesa, also
+    for the polkit agent), then `gpu-off.sh` runs `sudo gpu-power off` (unload the driver, remove the GPU from the
+    PCI bus; its slot goes to D3cold). A notification names any program that still holds the GPU.
+  - `logout.sh` runs `gpu-power on` and `console-to-monitor` in the background, so the next login sees the
+    monitor and ly appears on the screen in use.
+  - Switching between docked and laptop needs a log-out (Super+M): Hyprland can't change GPU while running.
+  - `gpu-power on|off|status` by hand; `/etc/sudoers.d/gpu-power` allows only this script and
+    `console-to-monitor` without a password.
+- **Docked routine**: charger in, lid closed. End the day with Suspend (power menu); a key on the keyboard
+  (through the LG's USB hub) or a mouse click wakes it. Starting from fully off needs the power button.
+- `power-profiles-daemon` (needs `python-gobject`); the panel tile cycles the modes; power-auto sets them on plug/unplug.
+- **Deep sleep** (ACPI S3) instead of s2idle; NVIDIA suspend/resume services enabled (they skip themselves
+  when the driver isn't loaded).
 - Stable GPU names: `/dev/dri/intel-igpu`, `/dev/dri/nvidia-dgpu` (udev rule).
+- The power button only works for waking up: MSI's controller never passes a short press to Linux.
 
 ## System files (outside `~/.config`)
 
@@ -154,7 +179,17 @@ Copies live in `system/`, mirroring their real paths. `system/power-setup.sh` in
 | `/etc/udev/rules.d/80-nvidia-pm.rules` | NVIDIA runtime power control |
 | `/etc/udev/rules.d/61-gpu-names.rules` | `/dev/dri/intel-igpu`, `/dev/dri/nvidia-dgpu` |
 | `/etc/systemd/logind.conf.d/10-lid.conf` | ignore lid on AC / docked |
-| `/etc/systemd/system/console-to-monitor.service` + `/usr/local/bin/console-to-monitor` | ly on the monitor when docked |
+| `/etc/systemd/system/console-to-monitor.service` + `/usr/local/bin/console-to-monitor` | ly on the screen in use (boot and logout) |
+| `/usr/local/bin/gpu-power` + `/etc/sudoers.d/gpu-power` | NVIDIA GPU off when undocked, back on at logout |
+| `/etc/udev/rules.d/81-runtime-pm.rules` | runtime power management for all PCI devices, RGB controller autosuspend |
+| `/etc/udev/rules.d/82-usb-wakeup.rules` | USB keyboards, mice and hubs may wake the laptop (Bluetooth, webcam may not) |
+| `/etc/tmpfiles.d/pcie-aspm.conf` | ASPM policy `powersupersave` (needs Native ASPM in the BIOS) |
+| `/etc/modprobe.d/audio-powersave.conf` | audio codec off after 1 s of silence |
+| `/etc/sysctl.d/90-power.conf` | NMI watchdog off, longer disk writeback interval |
+
+Install a changed script with `sudo install -m 0755 -o root -g root system/<path> /<path>`; sudoers files with
+`sudo visudo -cf system/etc/sudoers.d/gpu-power` first, then `install -m 0440`. BIOS (Ctrl+Shift+Alt+F2 shows
+the advanced menus): Native ASPM Enabled, Wake on LAN S5 Disabled.
 
 Other system changes: `/etc/pacman.conf` (`Color`, `ParallelDownloads = 5`), reflector mirror list,
 `systemd-timesyncd`, `fstrim.timer`, `bluetooth.service`, `power-profiles-daemon.service`.
@@ -195,23 +230,31 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - **A dragged eww slider runs `:onchange` many times a second.** Debounce it (`player.sh seek` only acts on the
   last call) and write shared files atomically (temp file + `mv`).
 
+- **`hl.env` values stay after a reload.** A reload that sees a different docked state must not change the
+  graphics settings of a running Hyprland, or new apps fail to start (hyprshutdown crashed in `initEGL`).
+  Everything GPU-related follows `HYPR_START_GPU`, set once per session.
+- **A monitor can drop out and come back within seconds** (the LG does). `display-switch.sh` ends by checking
+  that the screens match reality and reloads again if not; before, the second event was dropped and the bar
+  ended up on the closed laptop screen.
+- **`modprobe -r` also removes a module's unused helpers** and fails if the Intel driver shares one; `gpu-power`
+  uses `rmmod` for exactly the four NVIDIA modules.
+- **Text consoles are tied to a GPU's framebuffer.** ly runs on tty2; `console-to-monitor` moves tty2-6 to the
+  screen in use, or ly draws on a monitor that isn't there.
+
 ## Resume here (2026-11-27)
 
-- **Done:** dashboard steps 1-3. Shell (dots, open/close), Telemetry page, and Controls page with the panel
-  player, all tested. Telemetry is committed; **Controls is not committed yet**:
-  `git add -A && git commit -m "Dashboard: Controls page (player with seek, calendar, caffeine) + panel player" && git push`
+- **Done today:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
+  (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
+  (the include path was wrong) with readable `color0`/`color8`; Super+F fullscreen, Super+Shift+F maximize.
 - **Next, pick one:**
-  1. **Idle power drain:** about 23 W on battery while idle (should be 8-12 W), so only ~1 h of battery.
-     Use `sudo powertop` and the Telemetry page to find the cause (screen refresh rate, CPU idle states, NVIDIA).
-  2. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
-     preview, click applies with `awww`), thumbnails cached in `~/.cache/wallthumbs/` (needs `imagemagick`),
-     night light toggle and warmth slider (hyprsunset).
-- Left out of Controls for now: Bluetooth device battery (needs `Experimental = true` in
-  `/etc/bluetooth/main.conf`) and a picker for several players at once.
-- Facts found: battery health 76% (charge_full 3.47 of 4.56 Ah design, it re-calibrated); MSI reports no cycle
-  count; the battery uses `charge_*`/`current_now` (no `energy_*`/`power_now`).
-- Working style: Claude guides and puts the code in the chat, you make the changes (unless you ask Claude
-  to apply them); after pasting, a `git diff` check catches lost brackets.
+  1. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
+     preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
+  2. Small cleanups: `quiet loglevel=3` on the kernel line (no kernel messages over the screen),
+     `blacklist spd5118` (RAM sensor errors after resume).
+- Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
+  `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
+- Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.
+- Working style: Claude guides and puts code in the chat; you make the changes unless you ask Claude to apply them.
 
 ## Planned: dashboard
 
@@ -243,15 +286,12 @@ only while that page shows.
 - [ ] Capture selector on `Super+Shift+S`: rofi script-mode bar (screenshot/record, region/full, audio off/system,
       30/60 fps), `wf-recorder` with Intel encoding (`intel-media-driver`, check with `vainfo`);
       open: NVIDIA when already busy or Intel always, folder `~/Videos/Recordings`?
-- [ ] Power mode switches automatically: power-saver on battery, balanced on AC
-- [ ] `powertop`: find what wakes the CPU at idle (random fan ramps)
 - [ ] hyprlock in One Dark (still the default look)
 - [ ] Fonts: `noto-fonts`, `noto-fonts-emoji` (emoji show as boxes)
 - [ ] A 5120x2160 wallpaper (the current one is 2560x1440)
 - [ ] Qt theming (qt6ct or kvantum) for hyprpolkitagent's dialog
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)
 - [ ] ly look (`/etc/ly/config.ini`), console font (`terminus-font`)
-- [ ] Idle power drain: ~23 W on battery at idle (see Resume here)
 - [ ] Dashboard step 4: Themes page (see Planned: dashboard)
 - [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
 - [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit

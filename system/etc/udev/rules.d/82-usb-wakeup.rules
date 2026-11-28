@@ -1,0 +1,6 @@
+# Wake from suspend with any USB keyboard or mouse (directly, through a receiver, or behind the
+# monitor's hub). Other USB devices (Bluetooth, webcam, RGB) stay unable to wake the laptop.
+# Keyboards (protocol 1) and mice (protocol 2): enable wakeup on the device that owns the interface
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", ATTR{bInterfaceProtocol}=="01|02", RUN+="/bin/sh -c 'echo enabled > /sys%p/../power/wakeup'"
+# Hubs (the laptop's own and the monitor's) pass the wake signal along
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}=="09", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"

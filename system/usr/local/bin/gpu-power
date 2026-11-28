@@ -1,0 +1,64 @@
+#!/bin/bash
+# gpu-power on|off|status - switch the NVIDIA GPU fully off (undocked) or back on.
+#
+# off:    unloads the NVIDIA driver and detaches the GPU from the PCI bus, so its slot powers
+#         off completely (D3cold). Saves about 8 W at idle and lets the CPU reach deep idle (PC8).
+#         Refuses, and changes nothing, while any program still uses the GPU.
+# on:     rescans the PCI bus; the GPU comes back and udev loads its driver by itself.
+# status: prints on/off.
+#
+# Run by Hyprland at login when undocked (off) and by logout.sh (on), through sudo without a
+# password (/etc/sudoers.d/gpu-power allows exactly this file). The GPU firmware can't turn the
+# card off by itself ("Runtime D3: Not supported"), which is why it is detached instead.
+
+GPU=0000:01:00.0   # RTX 4070
+AUDIO=0000:01:00.1 # its HDMI/DP audio
+PORT=0000:00:01.0  # the CPU's PCIe port it sits on
+
+if [ "$1" = status ]; then
+  if [ -e "/sys/bus/pci/devices/$GPU" ]; then echo on; else echo off; fi
+  exit 0
+fi
+
+[ "$EUID" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
+
+case "$1" in
+off)
+  if [ ! -e "/sys/bus/pci/devices/$GPU" ]; then
+    echo "already off"
+    exit 0
+  fi
+  if fuser -s /dev/nvidia* /dev/dri/by-path/pci-$GPU-* 2>/dev/null; then
+    echo "NVIDIA GPU in use, leaving it on:" >&2
+    fuser -v /dev/nvidia* /dev/dri/by-path/pci-$GPU-* 2>&1 | tail -n +2 >&2
+    exit 1
+  fi
+  # rmmod, not modprobe -r: modprobe also tries to remove the helper modules the NVIDIA driver
+  # pulled in, some of which the Intel driver shares, and then reports an error
+  for m in nvidia_drm nvidia_modeset nvidia_uvm nvidia; do
+    if lsmod | grep -q "^$m "; then
+      rmmod "$m" || { echo "could not unload $m" >&2; exit 1; }
+    fi
+  done
+  [ -e "/sys/bus/pci/devices/$AUDIO" ] && echo 1 >"/sys/bus/pci/devices/$AUDIO/remove"
+  echo 1 >"/sys/bus/pci/devices/$GPU/remove"
+  # the empty slot powers down a moment later; wait up to 3 s so the message is accurate
+  for _ in $(seq 30); do
+    [ "$(cat /sys/bus/pci/devices/$PORT/power_state 2>/dev/null)" = D3cold ] && break
+    sleep 0.1
+  done
+  echo "off ($(cat /sys/bus/pci/devices/$PORT/power_state 2>/dev/null))"
+  ;;
+on)
+  if [ -e "/sys/bus/pci/devices/$GPU" ]; then
+    echo "already on"
+    exit 0
+  fi
+  echo 1 >/sys/bus/pci/rescan
+  echo "on"
+  ;;
+*)
+  echo "usage: gpu-power on|off|status" >&2
+  exit 2
+  ;;
+esac

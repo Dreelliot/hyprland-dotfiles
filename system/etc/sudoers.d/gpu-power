@@ -1,0 +1,4 @@
+# Let the desktop run these two root scripts without a password, nothing else:
+#   gpu-power:          switch the NVIDIA GPU off at an undocked login, back on at logout
+#   console-to-monitor: at logout, put the login screen (ly) on the screen in use
+dre ALL=(root) NOPASSWD: /usr/local/bin/gpu-power, /usr/local/bin/console-to-monitor
