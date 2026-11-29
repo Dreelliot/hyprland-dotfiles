@@ -252,7 +252,18 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - **Done today:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
   (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
   (the include path was wrong) with readable `color0`/`color8`; Super+F fullscreen, Super+Shift+F maximize.
-- **Next, pick one:**
+- **Next session, first: switch to the scrolling layout** (decided, not applied yet; docs:
+  https://wiki.hypr.land/configuring/layouts/scrolling-layout/, Hyprland 0.57.2 has all these options).
+  Windows become columns on an endless strip; every new window is a new column on the right.
+  1. `hyprland.lua` general section: `layout = "dwindle"` -> `layout = "scrolling"`.
+  2. Replace the `scrolling = { ... }` block with: `direction = "right"`,
+     `column_width = docked and 0.333 or 0.5` (three columns on the LG's 4096 px, two on the laptop),
+     `explicit_column_widths = "0.333, 0.5, 0.667, 1.0"`, `fullscreen_on_one_column = true`.
+  3. Super+J (`togglesplit`, dwindle only) -> `hl.dsp.layout("colresize +conf")` (cycle column width);
+     add Super+Shift+J -> `colresize -conf`.
+  4. Test: three Super+Q terminals on the LG = three equal columns, each new one on the right; a fourth scrolls
+     the view; Super+arrows follow. Check whether a new window goes at the far right or next to the focused column.
+- **Then, pick one:**
   1. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
      preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
   2. Small cleanups: `quiet loglevel=3` on the kernel line (no kernel messages over the screen),
