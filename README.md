@@ -46,8 +46,10 @@ The laptop screen and the monitor are **never used together**.
 | `Super+M` | log out (`logout.sh`: stops daemons, then hyprshutdown) |
 | `Super+L` | lock |
 | `Super+V` | toggle floating |
-| `Super+P` / `Super+J` | pseudotile / toggle split |
-| `Super+arrows` / `Super+Shift+arrows` | focus / move window |
+| `Super+P` | pseudotile |
+| `Super+J` / `Super+Shift+J` | next / previous column width (0.5, 0.667, 1.0) |
+| `Super+F` / `Super+Shift+F` | fullscreen / maximize |
+| `Super+arrows` / `Super+Shift+arrows` | focus / move window (left/right stacks it into the next column) |
 | `Super+1..0` / `Super+Shift+1..0` | go to / move window to workspace |
 | `Super+X` / `Super+Shift+X` | show/hide scratchpad / send window to it |
 | `Super+Shift+V` | clipboard history |
@@ -246,23 +248,22 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   screen in use, or ly draws on a monitor that isn't there.
 - **rofi's app list (drun) ignores `-run-command`** and starts apps itself; also, rofi runs commands without a
   shell, so `~` isn't expanded there. `rofi/apps.sh` waits for the next new window after you pick an app instead.
+- **Only one hyprsunset may run.** A second one first replaces the control socket, then quits ("A CTM manager is
+  already running"), so `hyprctl hyprsunset ...` can no longer reach the running one. Change gamma/temperature
+  only with `hyprctl hyprsunset`; to restart it, wait until the old one has exited and delete
+  `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.hyprsunset.sock` before starting a new one.
+- **Steam ignores `STEAM_FORCE_DESKTOPUI_SCALING`** here; with `force_zero_scaling` it scales from `Xft.dpi`
+  (autostart sets 144 with `xrdb`) plus Steam's "Scale text and icons to match monitor settings".
 
-## Resume here (2026-11-27)
+## Resume here (2026-11-29)
 
-- **Done today:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
+- **Done 2026-11-27:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
   (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
   (the include path was wrong) with readable `color0`/`color8`; Super+F fullscreen, Super+Shift+F maximize.
-- **Next session, first: switch to the scrolling layout** (decided, not applied yet; docs:
-  https://wiki.hypr.land/configuring/layouts/scrolling-layout/, Hyprland 0.57.2 has all these options).
-  Windows become columns on an endless strip; every new window is a new column on the right.
-  1. `hyprland.lua` general section: `layout = "dwindle"` -> `layout = "scrolling"`.
-  2. Replace the `scrolling = { ... }` block with: `direction = "right"`,
-     `column_width = docked and 0.333 or 0.5` (three columns on the LG's 4096 px, two on the laptop),
-     `explicit_column_widths = "0.333, 0.5, 0.667, 1.0"`, `fullscreen_on_one_column = true`.
-  3. Super+J (`togglesplit`, dwindle only) -> `hl.dsp.layout("colresize +conf")` (cycle column width);
-     add Super+Shift+J -> `colresize -conf`.
-  4. Test: three Super+Q terminals on the LG = three equal columns, each new one on the right; a fourth scrolls
-     the view; Super+arrows follow. Check whether a new window goes at the far right or next to the focused column.
+- **Done 2026-11-29:** scrolling layout (half-width columns, two fill the screen, new ones on the right;
+  Super+Shift+arrows stack a window into the next column, Super+J / Super+Shift+J cycle column widths);
+  Steam readable size (`Xft.dpi` 144); multilib + 32-bit NVIDIA/Intel Vulkan drivers for Steam/Proton.
+  Games go on `/data` (`/data/SteamLibrary`, `/data/Games`).
 - **Then, pick one:**
   1. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
      preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
@@ -310,6 +311,12 @@ only while that page shows.
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)
 - [ ] ly look (`/etc/ly/config.ini`), console font (`terminus-font`)
 - [ ] Dashboard step 4: Themes page (see Planned: dashboard)
+- [ ] Reading mode toggle (for full-white web pages): a button in the dashboard Controls page and the panel,
+      state shown on the button. Options to choose from: hyprsunset warm + dimmed
+      (`hyprctl hyprsunset temperature 4000` + `gamma 80`, back with `identity` + `gamma 100`), or a Hyprland
+      screen shader (`decoration.screen_shader`: invert/grayscale) for a real dark mode; per-site in Firefox
+      is Dark Reader. hypridle's `on-resume` sets `gamma 100`, so it must restore the reading-mode value instead
+      (e.g. a state file read by a small script). Only one hyprsunset may run (see Gotchas)
 - [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
 - [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
 - [ ] Confirm: clicking a workspace dot switches workspace; `Super+R` shows rofi in One Dark
