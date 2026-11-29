@@ -104,6 +104,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprsunset -i")  -- no color filter; hypridle uses it to dim the image
+    -- XWayland apps (Steam) draw at 1x because of force_zero_scaling; 144 DPI (96 x 1.5) lets the
+    -- apps that read it (Steam with "Scale text and icons to match monitor settings") scale themselves
+    hl.exec_cmd("sh -c 'echo \"Xft.dpi: 144\" | xrdb -merge'")
     hl.exec_cmd("~/.config/hypr/scripts/power-auto.sh")  -- profile + refresh rate follow the charger
     -- undocked: switch the NVIDIA GPU fully off (~8 W less at idle); logout.sh turns it back on
     if not docked then
@@ -178,7 +181,7 @@ hl.config({
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = "scrolling",
     },
 
     decoration = {
@@ -272,7 +275,10 @@ hl.config({
 -- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
 hl.config({
     scrolling = {
-        fullscreen_on_one_column = true,
+        direction                = "right",            -- new columns go to the right (default; kept to make it explicit)
+        column_width             = 0.5,                -- two columns fill the screen; a third scrolls
+        explicit_column_widths   = "0.5, 0.667, 1.0",  -- widths Super+J / Super+Shift+J cycle through
+        fullscreen_on_one_column = true,               -- a single column fills the screen
     },
 })
 
@@ -355,7 +361,8 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + J",         hl.dsp.layout("colresize +conf"))  -- next column width (0.5, 0.667, 1.0)
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.layout("colresize -conf"))  -- previous width
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))  -- lock (hypridle runs hyprlock)
 
 -- Fullscreen Maximize toggle
