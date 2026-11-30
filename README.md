@@ -192,12 +192,14 @@ Copies live in `system/`, mirroring their real paths. `system/power-setup.sh` in
 | `/etc/tmpfiles.d/pcie-aspm.conf` | ASPM policy `powersupersave` (needs Native ASPM in the BIOS) |
 | `/etc/modprobe.d/audio-powersave.conf` | audio codec off after 1 s of silence |
 | `/etc/sysctl.d/90-power.conf` | NMI watchdog off, longer disk writeback interval |
+| `/etc/modprobe.d/spd5118.conf` | RAM temperature sensor driver off (errors after resume) |
 
 Install a changed script with `sudo install -m 0755 -o root -g root system/<path> /<path>`; sudoers files with
 `sudo visudo -cf system/etc/sudoers.d/gpu-power` first, then `install -m 0440`. BIOS (Ctrl+Shift+Alt+F2 shows
 the advanced menus): Native ASPM Enabled, Wake on LAN S5 Disabled.
 
-Other system changes: `/etc/pacman.conf` (`Color`, `ParallelDownloads = 5`), reflector mirror list,
+Other system changes: `/boot/loader/entries/arch.conf` (systemd-boot; `quiet loglevel=3` at the end of `options`),
+`/etc/pacman.conf` (`Color`, `ParallelDownloads = 5`, `[multilib]`), reflector mirror list,
 `systemd-timesyncd`, `fstrim.timer`, `bluetooth.service`, `power-profiles-daemon.service`.
 GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 
@@ -255,7 +257,7 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - **Steam ignores `STEAM_FORCE_DESKTOPUI_SCALING`** here; with `force_zero_scaling` it scales from `Xft.dpi`
   (autostart sets 144 with `xrdb`) plus Steam's "Scale text and icons to match monitor settings".
 
-## Resume here (2026-11-29)
+## Resume here (2026-11-30)
 
 - **Done 2026-11-27:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
   (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
@@ -264,11 +266,10 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   Super+Shift+arrows stack a window into the next column, Super+J / Super+Shift+J cycle column widths);
   Steam readable size (`Xft.dpi` 144); multilib + 32-bit NVIDIA/Intel Vulkan drivers for Steam/Proton.
   Games go on `/data` (`/data/SteamLibrary`, `/data/Games`).
-- **Then, pick one:**
-  1. **Dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
-     preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
-  2. Small cleanups: `quiet loglevel=3` on the kernel line (no kernel messages over the screen),
-     `blacklist spd5118` (RAM sensor errors after resume).
+- **Done 2026-11-30:** `quiet loglevel=3` on the kernel line, `blacklist spd5118` (see System files).
+- **Next: dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
+  preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
+  After that: the reading mode toggle (To do).
 - Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
   `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
 - Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.

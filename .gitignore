@@ -28,3 +28,4 @@
 *.orig
 *.log
 /helix/runtime/
+zsh/.zcompdump*

@@ -30,5 +30,7 @@ setopt hist_ignore_all_dups   # also skip duplicates while browsing with Up
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
+eval "$(zoxide init zsh)"
+
 eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/themes/onedark.omp.json)"
 export PATH="$HOME/.local/bin:$PATH"
