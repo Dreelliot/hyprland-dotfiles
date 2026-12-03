@@ -1,0 +1,57 @@
+;; Themes page (page 0): wallpapers from ~/walls/bkg/ (a click applies one with awww),
+;; then night light, warmth and reading mode (hypr/scripts/screen-mode.sh).
+;; walls.sh fills `walls` each time this page shows (dashboard.sh set_page).
+
+(defvar walls_folder "all")
+(defvar walls '{"folders": [], "count": -1, "rows": []}') ;; count -1 = not loaded yet
+
+;; one folder filter chip
+(defwidget walls-chip [name]
+  (eventbox :cursor "pointer"
+    (button :class "walls-chip ${walls_folder == name ? 'active' : ''}"
+            :onclick "~/.config/eww/dashboard/scripts/walls.sh folder '${name}' &"
+            name)))
+
+(defwidget widget_themes []
+  (box :class "themes-page" :orientation "vertical" :space-evenly false :spacing 12
+
+    ;; title + folder filter
+    (box :space-evenly false :spacing 6
+      (label :class "tele-title" :halign "start" :hexpand true :text "Wallpapers")
+      (walls-chip :name "all")
+      (for f in {walls.folders}
+        (walls-chip :name f)))
+
+    ;; the grid: rows of 4, current wallpaper highlighted
+    (scroll :vscroll true :hscroll false :vexpand true
+      (box :orientation "vertical" :space-evenly false :spacing 12
+        (label :class "dash-placeholder" :visible {walls.count == -1} :text "Making thumbnails…")
+        (label :class "dash-placeholder" :visible {walls.count == 0} :text "No wallpapers here")
+        (for row in {walls.rows}
+          (box :space-evenly false :spacing 12
+            (for w in row
+              (eventbox :cursor "pointer" :tooltip {w.name}
+                        :onclick "~/.config/eww/dashboard/scripts/walls.sh set '${w.path}' &"
+                (box :class "wall-tile ${w.cur ? 'current' : ''}"
+                     :orientation "vertical" :space-evenly false :spacing 6
+                  (box :class "wall-thumb" :style "background-image: url('${w.thumb}');")
+                  (label :class "wall-res" :text {w.res}))))))))
+
+    ;; screen: night light + warmth, reading mode
+    (box :class "screen-card" :space-evenly false :spacing 12
+      (eventbox :cursor "pointer"
+        (button :class "screen-chip ${screen.night ? 'on' : ''}"
+                :tooltip {screen.night ? "Night light on" : "Night light off"}
+                :onclick "~/.config/hypr/scripts/screen-mode.sh night toggle >/dev/null &"
+                "󰖔  Night light"))
+      (label :class "tele-key" :text "Warmth")
+      (scale :class "screen-warmth" :hexpand true
+             :min 2500 :max 6001 :value {screen.warmth}
+             :tooltip "${screen.warmth} K"
+             :onchange "~/.config/hypr/scripts/screen-mode.sh warmth {} >/dev/null &")
+      (label :class "tele-val" :text "${screen.warmth} K")
+      (eventbox :cursor "pointer"
+        (button :class "screen-chip ${screen.reading ? 'on' : ''}"
+                :tooltip "Reading mode: white pages turn dark"
+                :onclick "~/.config/hypr/scripts/screen-mode.sh reading toggle >/dev/null &"
+                "󰗚  Reading mode")))))

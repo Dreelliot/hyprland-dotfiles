@@ -1,5 +1,6 @@
 (include "./panel/src/bluetooth.yuck")
 (include "./panel/src/dnd.yuck")
+(include "./panel/src/reading.yuck")
 (include "./panel/src/network.yuck")
 (include "./panel/src/quicktoggle.yuck")
 (include "./panel/src/sliders.yuck")
@@ -23,6 +24,7 @@
             :space-evenly true
             :spacing 10
             (box :class "tile" (widget_dnd))
+            (box :class "tile" (widget_reading))
             (box :class "tile" (widget_quicktoggle))
             (box :class "tile" (widget_powermode)))
 

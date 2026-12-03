@@ -1,0 +1,30 @@
+@import "../../theme/onedark.scss";
+
+// Reading mode button: same shape as Do not disturb (dnd.scss), a circle only while on
+.rd-btn {
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+
+  .rd-box {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 99px;
+    transition: background-color 0.15s ease;
+  }
+
+  .rd-icon {
+    font-family: "FiraCode Nerd Font Propo";
+    font-size: 18px;
+  }
+
+  &.rd-on {
+    .rd-box { background-image: linear-gradient(to right, $yellow, $peach); }
+    .rd-icon { color: rgba($mantle, 0.95); }
+  }
+
+  &.rd-off {
+    .rd-icon { color: $yellow; }
+    &:hover .rd-box { background-color: rgba($text, 0.12); }
+  }
+}

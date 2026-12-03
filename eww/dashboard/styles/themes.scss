@@ -1,0 +1,77 @@
+@import "../../theme/onedark.scss";
+
+// Themes page: chips like the dots' active pill, tiles like the Telemetry cards
+.walls-chip,
+.screen-chip {
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: $small;
+  color: $subtext0;
+  background-color: rgba($surface0, 0.9);
+
+  &:hover { background-color: rgba($surface1, 0.95); }
+
+  &.active,
+  &.on {
+    color: $crust;
+    font-weight: bold;
+    background-image: linear-gradient(to right, $blue, $sapphire);
+  }
+}
+
+// 4 tiles x 200px + 3 gaps x 12px = 836px, fits the page with room for the scrollbar
+.wall-tile {
+  padding: 6px;
+  border-radius: $rad;
+  background-color: rgba($surface0, 0.9);
+
+  &:hover { background-color: rgba($surface1, 0.95); }
+
+  &.current {
+    background-image: linear-gradient(to right, $blue, $sapphire);
+
+    .wall-res { color: $crust; font-weight: bold; }
+  }
+}
+
+.wall-thumb {
+  min-width: 188px;
+  min-height: 106px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+}
+
+.wall-res {
+  color: $subtext0;
+  font-size: $xsmall;
+}
+
+// night light + reading mode row
+.screen-card {
+  padding: 8px 12px;
+  border-radius: $rad;
+  background-color: rgba($surface0, 0.9);
+
+  .screen-chip { background-color: rgba($surface1, 0.95); }
+  .screen-chip.on { background-color: transparent; }
+}
+
+// warmth slider: warm (left) to neutral (right)
+.screen-warmth trough {
+  min-height: 6px;
+  border-radius: 99px;
+  background-image: linear-gradient(to right, $peach, $yellow, $text);
+}
+
+.screen-warmth slider {
+  min-width: 14px;
+  min-height: 14px;
+  margin: -4px 0;
+  border-radius: 99px;
+  background-color: $text;
+  border: none;
+  box-shadow: none;
+}
+
+.screen-warmth highlight { background-color: transparent; }

@@ -70,7 +70,7 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
   Wi-Fi (click opens panel + Wi-Fi list), battery (hover: time left), notification bell
   (click: notification center, right-click: clear all), cog (opens the panel).
 - **Panel** (`panel/scripts/panel.sh open|close|toggle`): drops down under the cog. Tiles: Wi-Fi, Bluetooth
-  (each with a `›` list popup), Do Not Disturb, Capture, power mode; brightness and volume sliders.
+  (each with a `›` list popup), Do Not Disturb, Reading mode, Capture, power mode; brightness and volume sliders.
   Closes on Esc (Hyprland submap `panel`), on a click outside (invisible `panel_closer` window), or the cog.
 - **Wi-Fi / Bluetooth popups**: open left of the panel (`corner/scripts/popup_open.sh`).
   Sections Known/Available and My devices/Nearby; click connects or disconnects; `×` forgets (two clicks).
@@ -85,11 +85,21 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
   Three pages, Themes | Controls | Telemetry, picked with dots at the bottom (click, scroll, or the arrow keys);
   always opens on Controls. Closes like the panel (Esc, click outside, the icon).
   - Controls: media player (cover, title, artist, seek slider, previous/play/next; any MPRIS player via
-    `player.sh`), clock and calendar, Caffeine (keeps the screen awake, `caffeine.sh`), Do Not Disturb, power mode.
+    `player.sh`), clock and calendar, Caffeine (keeps the screen awake, `caffeine.sh`), Do Not Disturb,
+    Reading mode, power mode.
   - Telemetry: rings for CPU, CPU temperature, RAM and NVIDIA GPU; battery (rate, time left, health, power mode,
     charger); storage (`/`, `/home`, `/data`) with pending updates and an Update button; top 5 processes.
     `telemetry.sh` polls every 3 s, only while this page shows (`dash_tele`); `updates.sh` every 30 min while open.
-  - Themes: placeholder (step 4).
+  - Themes: wallpaper grid from `~/walls/bkg/` (folder chips from its subfolders, resolution under each preview,
+    current one highlighted; click applies it on every screen with `awww img`, `awww restore` brings it back at
+    login). `walls.sh` builds the list when the page shows; thumbnails via libvips (`vipsthumbnail`) in
+    `~/.cache/wallthumbs/`, made once (~5 s for 30 wallpapers), then ~0.7 s. Below: night light, warmth slider
+    (2500-6000 K), reading mode.
+- **Night light and reading mode** (`hypr/scripts/screen-mode.sh`): night light is hyprsunset's color temperature;
+  reading mode is a screen shader (`hypr/shaders/reading.frag`, a "smart invert": brightness flipped, colors kept,
+  so white pages turn dark; photos and videos look odd, so turn it off for those). State in
+  `~/.local/state/screen-mode`: `hyprland.lua` reads it for the shader (survives `hyprctl reload`), the autostart
+  and hypridle's on-resume run `screen-mode.sh restore`. Buttons: panel, Controls page, Themes page.
 - **Panel player**: a compact card (cover, title, previous/play/next) above the sliders, only while something
   plays or is paused.
 
@@ -129,7 +139,7 @@ Panel and mixer never show together.
 
 | Time | Action |
 |---|---|
-| 1 min | dim: laptop backlight to 10% and `hyprctl hyprsunset gamma 50` (darker image, OLED-friendly) |
+| 1 min | dim: laptop backlight to 10% and `hyprctl hyprsunset gamma 50` (darker image, OLED-friendly); on resume `screen-mode.sh restore` (gamma 100, night light back) |
 | 1.5 min | lock and screen off |
 | 30 min | suspend, **only on battery** (`systemd-ac-power \|\| systemctl suspend`) |
 
@@ -256,8 +266,16 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.hyprsunset.sock` before starting a new one.
 - **Steam ignores `STEAM_FORCE_DESKTOPUI_SCALING`** here; with `force_zero_scaling` it scales from `Xft.dpi`
   (autostart sets 144 with `xrdb`) plus Steam's "Scale text and icons to match monitor settings".
+- **Black window in a Flatpak GTK4 app (docked, NVIDIA):** Flatpaks can't use the host driver and need
+  `org.freedesktop.Platform.GL.nvidia-<version>` (+ `GL32`) matching `/sys/module/nvidia/version`. Run
+  `flatpak update` after every NVIDIA driver update. If Flathub doesn't have the version yet:
+  `flatpak override --user --env=GSK_RENDERER=cairo <app>`. A "trayer" tray warning (Boxflat) is harmless.
+- **Dashboard/panel won't close, keys stuck in its submap:** an `eww open` that times out starts a second
+  daemon. Started from `dashboard.sh`/`panel.sh`, it used to keep their lock (fd 9) forever. Both scripts now
+  run eww with `9>&-`, and the autostart waits for `eww ping`. To recover by hand:
+  `hyprctl dispatch 'hl.dsp.submap("reset")'; pkill -x eww; eww daemon && sleep 2 && eww open-many bar window_power`.
 
-## Resume here (2026-11-30)
+## Resume here (2026-12-01)
 
 - **Done 2026-11-27:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
   (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
@@ -267,9 +285,11 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   Steam readable size (`Xft.dpi` 144); multilib + 32-bit NVIDIA/Intel Vulkan drivers for Steam/Proton.
   Games go on `/data` (`/data/SteamLibrary`, `/data/Games`).
 - **Done 2026-11-30:** `quiet loglevel=3` on the kernel line, `blacklist spd5118` (see System files).
-- **Next: dashboard step 4, Themes page:** wallpaper grid from `~/walls/bkg/` (folder filter, resolution under each
-  preview, click applies with `awww`), thumbnails in `~/.cache/wallthumbs/` (`imagemagick`), night light.
-  After that: the reading mode toggle (To do).
+- **Done 2026-12-01:** dashboard step 4, Themes page (wallpaper grid, night light, warmth) and the reading mode
+  toggle (panel, Controls, Themes). Flatpak GTK4 apps need the matching `org.freedesktop.Platform.GL.nvidia-*`
+  extension (see Gotchas).
+- **Next, pick one:** emoji fonts (`noto-fonts noto-fonts-emoji`, quick), backups (P0), hyprlock in One Dark,
+  capture selector (see To do).
 - Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
   `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
 - Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.
@@ -297,7 +317,7 @@ only while that page shows.
   battery rate/health/cycles/time left, power mode and AC state, top 5 processes by CPU,
   pending updates with an update button (`checkupdates`, needs `pacman-contrib`).
 - **Build order**: 1 shell (window, dots, switching, open/close; done), 2 Telemetry (done),
-  3 Controls + panel player (done; no Bluetooth battery or player picker yet), 4 Themes. Backlog: one palette source for every app, then `matugen` themes from the wallpaper; weather.
+  3 Controls + panel player (done; no Bluetooth battery or player picker yet), 4 Themes (done). Backlog: one palette source for every app, then `matugen` themes from the wallpaper; weather.
 
 ## To do
 
@@ -310,14 +330,11 @@ only while that page shows.
 - [ ] A 5120x2160 wallpaper (the current one is 2560x1440)
 - [ ] Qt theming (qt6ct or kvantum) for hyprpolkitagent's dialog
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)
-- [ ] ly look (`/etc/ly/config.ini`), console font (`terminus-font`)
-- [ ] Dashboard step 4: Themes page (see Planned: dashboard)
-- [ ] Reading mode toggle (for full-white web pages): a button in the dashboard Controls page and the panel,
-      state shown on the button. Options to choose from: hyprsunset warm + dimmed
-      (`hyprctl hyprsunset temperature 4000` + `gamma 80`, back with `identity` + `gamma 100`), or a Hyprland
-      screen shader (`decoration.screen_shader`: invert/grayscale) for a real dark mode; per-site in Firefox
-      is Dark Reader. hypridle's `on-resume` sets `gamma 100`, so it must restore the reading-mode value instead
-      (e.g. a state file read by a small script). Only one hyprsunset may run (see Gotchas)
+- [ ] ly look (`/etc/ly/config.ini`); console font done (`terminus-font`, `FONT=ter-124b` in `/etc/vconsole.conf`)
 - [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
 - [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
+- [ ] Optional: plain Ctrl+V / Ctrl+C in kitty (default is Ctrl+Shift+V / Ctrl+Shift+C; Shift+Insert and middle
+      click already paste). In `kitty/kitty.conf`, before the theme include: `map ctrl+v paste_from_clipboard` and
+      `map ctrl+c copy_or_interrupt` (copies when text is selected, otherwise still stops the program).
+      Costs zsh's literal-insert on Ctrl+V; reload with Ctrl+Shift+F5
 - [ ] Confirm: clicking a workspace dot switches workspace; `Super+R` shows rofi in One Dark

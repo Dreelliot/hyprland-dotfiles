@@ -11,6 +11,10 @@ if [ -z "$EWW_UI_LOCKED" ]; then
   export EWW_UI_LOCKED=1
 fi
 
+# eww commands never keep the lock: if one has to start a daemon, that daemon
+# would hold fd 9 forever and every later panel/dashboard command would time out
+eww() { command eww "$@" 9>&-; }
+
 PAGES=3
 D=~/.config/eww
 
@@ -21,7 +25,7 @@ open_dash() {
   pkill -f -- "-modi notifications:"
 
   eww update dash_page=0 dash_open=true dash_tele=false
-  eww update power_profile="$(powerprofilesctl get)"
+  eww update power_profile="$(powerprofilesctl get)" screen="$(~/.config/hypr/scripts/screen-mode.sh status)"
   eww open dashboard_closer
   eww open window_dashboard
   # eww's stack shows its first page when the window opens, whatever dash_page says;
@@ -41,6 +45,11 @@ close_dash() {
 # every page change goes through here: Telemetry's polls run only while page 2 shows
 set_page() {
   eww update dash_page="$1" dash_tele=$([ "$1" = 2 ] && echo true || echo false)
+  # Themes: build the wallpaper list in the background. 9>&- closes the lock fd, so making
+  # thumbnails doesn't block the other dashboard/panel commands meanwhile.
+  if [ "$1" = 0 ]; then
+    $D/dashboard/scripts/walls.sh refresh 9>&- &
+  fi
 }
 
 next_page() {

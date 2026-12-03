@@ -55,6 +55,18 @@ end
 
 local docked = nvidia_display_connected()
 
+-- Reading mode (scripts/screen-mode.sh): its state file decides the screen shader, so the mode
+-- survives `hyprctl reload` (docking, charger) and logouts
+local function reading_shader()
+    local home = os.getenv("HOME")
+    local f = io.open(home .. "/.local/state/screen-mode")
+    if not f then return "" end
+    local state = f:read("*a")
+    f:close()
+    if state:match("reading=1") then return home .. "/.config/hypr/shaders/reading.frag" end
+    return ""
+end
+
 -- Any other screen: sensible defaults
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
@@ -98,12 +110,13 @@ hl.on("hyprland.start", function()
     else
         hl.exec_cmd("sh -c 'systemctl --user set-environment __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json; systemctl --user start hyprpolkitagent'")
     end
-    hl.exec_cmd("sh -c 'eww daemon && sleep 1 && eww open-many bar window_power'")
+    hl.exec_cmd("sh -c 'eww daemon && until eww ping >/dev/null 2>&1; do sleep 0.1; done && eww open-many bar window_power'")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sh -c 'sleep 1 && awww restore'")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprsunset -i")  -- no color filter; hypridle uses it to dim the image
+    hl.exec_cmd("sh -c 'sleep 1 && ~/.config/hypr/scripts/screen-mode.sh restore'")  -- night light back on if it was
     -- XWayland apps (Steam) draw at 1x because of force_zero_scaling; 144 DPI (96 x 1.5) lets the
     -- apps that read it (Steam with "Scale text and icons to match monitor settings") scale themselves
     hl.exec_cmd("sh -c 'echo \"Xft.dpi: 144\" | xrdb -merge'")
@@ -187,6 +200,8 @@ hl.config({
     decoration = {
         rounding       = 10,
         rounding_power = 2,
+
+        screen_shader  = reading_shader(),  -- reading mode on: shaders/reading.frag
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,

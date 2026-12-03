@@ -1,0 +1,12 @@
+;; Reading mode button (panel row 2 and the dashboard's Controls page): white pages turn dark.
+;; `screen` holds the night light + reading mode state (hypr/scripts/screen-mode.sh); panel.sh and
+;; dashboard.sh read it on open, the script updates it on every change.
+(defvar screen '{"night": false, "warmth": 4500, "reading": false}')
+
+(defwidget widget_reading []
+  (eventbox :cursor "pointer"
+    (button :class "rd-btn ${screen.reading ? 'rd-on' : 'rd-off'}"
+            :tooltip {screen.reading ? "Reading mode on" : "Reading mode: white pages turn dark"}
+            :onclick "~/.config/hypr/scripts/screen-mode.sh reading toggle >/dev/null &"
+            (box :class "rd-box" :valign "center" :halign "center"
+              (label :class "rd-icon" :text "󰗚")))))

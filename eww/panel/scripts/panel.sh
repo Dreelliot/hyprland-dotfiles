@@ -11,11 +11,15 @@ if [ -z "$EWW_UI_LOCKED" ]; then
   export EWW_UI_LOCKED=1
 fi
 
+# eww commands never keep the lock: if one has to start a daemon, that daemon
+# would hold fd 9 forever and every later panel/dashboard command would time out
+eww() { command eww "$@" 9>&-; }
+
 open_panel() {
   eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close
   # panel and mixer never show together
   pgrep -x pavucontrol >/dev/null && ~/.config/eww/bar/scripts/mixer.sh close
-  eww update panel_open=true
+  eww update panel_open=true screen="$(~/.config/hypr/scripts/screen-mode.sh status)"
   eww open panel_closer
   eww open window_panel
   hyprctl dispatch 'hl.dsp.submap("panel")' >/dev/null

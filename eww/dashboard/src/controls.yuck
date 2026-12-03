@@ -35,4 +35,5 @@
     (box :space-evenly true :spacing 12
       (ctl-tile :name "Caffeine" (widget_caffeine))
       (ctl-tile :name "Do not disturb" (widget_dnd))
+      (ctl-tile :name "Reading mode" (widget_reading))
       (ctl-tile :name "Power mode" (widget_powermode)))))

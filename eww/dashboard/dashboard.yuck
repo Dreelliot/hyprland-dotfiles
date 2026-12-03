@@ -2,6 +2,7 @@
 (include "./dashboard/src/telemetry.yuck") 
 (include "./dashboard/src/player.yuck")
 (include "./dashboard/src/controls.yuck")
+(include "./dashboard/src/themes.yuck")
 ;; Three pages, switched with the dots at the bottom.
 
 (defvar dash_open false) ;; true while open: pages will only poll then
@@ -26,7 +27,7 @@
               :same-size true
               :vexpand true
               (box :class "dash-page"
-                   (label :class "dash-placeholder" :text "Themes"))
+                   (widget_themes))
               (box :class "dash-page"
                     (widget_controls))
               (box :class "dash-page"

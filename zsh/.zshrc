@@ -1,6 +1,8 @@
 alias hx="helix"
 alias cls="clear"
 alias ls='ls --color'
+alias la='ls --color -a'
+alias ll='ls --color -la'
 alias ..='cd ..'
 
 source /usr/share/zinit/zinit.zsh
