@@ -274,6 +274,11 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   daemon. Started from `dashboard.sh`/`panel.sh`, it used to keep their lock (fd 9) forever. Both scripts now
   run eww with `9>&-`, and the autostart waits for `eww ping`. To recover by hand:
   `hyprctl dispatch 'hl.dsp.submap("reset")'; pkill -x eww; eww daemon && sleep 2 && eww open-many bar window_power`.
+- **Laptop panel stays black after idle screen-off (undocked):** seen once (2026-12-03). The system keeps running;
+  the kernel logs `i915 … Unclaimed access detected prior to suspending` when you try to wake it. Don't hold
+  power: `Ctrl+Alt+F3`, log in, save `$XDG_RUNTIME_DIR/hypr/<newest>/hyprland.log` (it's gone after a reboot),
+  then `Ctrl+Alt+F2`. If it comes back, turn off Panel Self Refresh: add `i915.enable_psr=0` to the `options`
+  line in `/boot/loader/entries/arch.conf`.
 
 ## Resume here (2026-12-01)
 
