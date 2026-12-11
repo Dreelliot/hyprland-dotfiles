@@ -193,6 +193,22 @@ Idle on battery went from **20.8 W to about 6 W** (laptop screen, Wi-Fi, nothing
 - Stable GPU names: `/dev/dri/intel-igpu`, `/dev/dri/nvidia-dgpu` (udev rule).
 - The power button only works for waking up: MSI's controller never passes a short press to Linux.
 
+## Firewall (ufw)
+
+ufw is enabled: default deny incoming, allow outgoing (`sudo ufw status verbose`). Set up 2026-12-11.
+`ufw.service` is enabled so it loads at every boot; **`nftables.service` stays disabled on purpose**.
+
+- **nftables** is the firewall in the kernel, with its own rule language (`/etc/nftables.conf`, `nft`).
+- **ufw** is a simple front end that writes the rules for you (`ufw allow 22/tcp`). It writes iptables rules, and
+  `/usr/bin/iptables` here is `xtables-nft-multi`, which translates them into nftables rules in the kernel. So
+  ufw's rules end up as nftables rules.
+- Use only one of them to manage rules: ufw plus a hand-written `nftables.service` fight over the rule set.
+- Nothing listens on the network now, so the rules block nothing today. Steam Remote Play, LAN discovery or
+  KDE Connect would need `sudo ufw allow ...` rules. Blocked packets: `journalctl -k | grep UFW`.
+- `ufw enable` once failed with `iptables-restore ... Could not fetch rule set generation id` and "conntrack not
+  supported, missing kernel module": the running kernel (7.3.6) had been replaced by 7.3.8 and its modules were gone.
+  A reboot fixed it. Same cause for any `nf_tables` or module error after a kernel update (see Gotchas).
+
 ## System files (outside `~/.config`)
 
 zsh reads its config from `zsh/` because of one line in `~/.zshenv` (outside the repo; recreate it on a new
@@ -356,7 +372,8 @@ only while that page shows.
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)
 - [ ] ly look (`/etc/ly/config.ini`); console font done (`terminus-font`, `FONT=ter-124b` in `/etc/vconsole.conf`)
 - [ ] Dashboard extras: Bluetooth device battery (bluez `Experimental = true`), picker for several players
-- [ ] Optional: firewall (`ufw`), zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
+- [x] Firewall (`ufw`, see Firewall section)
+- [ ] Optional: zram, LG brightness over DDC/CI (`ddcutil`), cliphist size limit
 - [ ] Optional: plain Ctrl+V / Ctrl+C in kitty (default is Ctrl+Shift+V / Ctrl+Shift+C; Shift+Insert and middle
       click already paste). In `kitty/kitty.conf`, before the theme include: `map ctrl+v paste_from_clipboard` and
       `map ctrl+c copy_or_interrupt` (copies when text is selected, otherwise still stops the program).
