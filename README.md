@@ -280,7 +280,7 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   then `Ctrl+Alt+F2`. If it comes back, turn off Panel Self Refresh: add `i915.enable_psr=0` to the `options`
   line in `/boot/loader/entries/arch.conf`.
 
-## Resume here (2026-12-01)
+## Resume here (2026-12-11)
 
 - **Done 2026-11-27:** dashboard steps 1-3 (shell, Telemetry, Controls + panel player); the idle power work
   (20.8 W -> ~6 W, see Power and GPUs); suspend + USB wake as the docked routine; kitty One Dark actually loaded
@@ -295,7 +295,15 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   extension (see Gotchas).
 - **Done 2026-12-11:** emoji fonts, hyprlock in One Dark (blurred wallpaper that follows the Themes page, clock only),
   dashboard calendar enlarged, kitty `font_size 15.0`.
-- **Next, pick one:** capture selector (see To do); backups are on hold (only dotfiles are synced for now).
+- **Next: capture selector** (`Super+Shift+S`), details in To do. Backups are on hold (only dotfiles are synced for now).
+  State when you resume: `grim`, `slurp`, `wl-clipboard`, `intel-media-driver` and `libva-utils` are installed;
+  **`wf-recorder` is not** (`sudo pacman -S wf-recorder`). `Print` / `Shift+Print` already call
+  `hypr/scripts/screenshot.sh region|full` (saves to `~/Pictures/Screenshots` and the clipboard), so reuse that
+  script for the screenshot half. `~/Videos` is empty (no `Recordings` folder yet). `Super+Shift+S` is not bound.
+  Style references: `rofi/apps.sh` and `rofi/clipboard.rasi` (rofi in One Dark).
+  First steps: 1 install `wf-recorder`; 2 check `vainfo` for Intel H.264 encoding; 3 try
+  `wf-recorder -g "$(slurp)" -c h264_vaapi -d /dev/dri/renderD128 -f /tmp/t.mp4` by hand; 4 build the rofi
+  menu around it; 5 bind the key.
 - Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
   `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
 - Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.
@@ -331,6 +339,8 @@ only while that page shows.
 - [ ] Capture selector on `Super+Shift+S`: rofi script-mode bar (screenshot/record, region/full, audio off/system,
       30/60 fps), `wf-recorder` with Intel encoding (`intel-media-driver`, check with `vainfo`);
       open: NVIDIA when already busy or Intel always, folder `~/Videos/Recordings`?
+      Open decisions: which GPU encodes (Intel always, or NVIDIA when already busy), output folder, and a
+      stop key or bar indicator while recording (`pkill -INT wf-recorder` stops it).
 - [x] hyprlock in One Dark (done 2026-12-11; follows the Themes page via `~/.cache/lock-wall.jpg`, written by `walls.sh set`)
 - [x] Fonts: `noto-fonts`, `noto-fonts-emoji` (installed 2026-12-11)
 - [ ] A 5120x2160 wallpaper (the current one is 2560x1440)
