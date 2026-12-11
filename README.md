@@ -74,8 +74,9 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
   Closes on Esc (Hyprland submap `panel`), on a click outside (invisible `panel_closer` window), or the cog.
 - **Wi-Fi / Bluetooth popups**: open left of the panel (`corner/scripts/popup_open.sh`).
 - **Glass**: the layer rule `eww-glass` in `hypr/hyprland.lua` blurs the eww surfaces (bar, panel, dashboard,
-  capture, osd, power; never the invisible `*-closer` windows). Backgrounds are translucent (`$glass` 0.7, cards
-  0.75-0.85). The blur only shows over detail (another window or text); the wallpaper is too smooth. Measured on
+  capture, osd, power; never the invisible `*-closer` windows). Backgrounds are translucent (bar, panel, dashboard
+  `rgba($crust, 0.75)`, capture cards 0.85). Windows use Hyprland's blur (`size 7`, `passes 1`); kitty is at
+  `background_opacity 0.75`. The blur only shows over detail (another window or text); the wallpaper is too smooth. Measured on
   battery: no visible power cost (about 7.5 W idle before and after). The bar's left/right pills are transparent
   on purpose; only the workspace pill is darker.
 - **Capture bar** (`Super+Shift+S`, `capture/scripts/capture.sh open|close|toggle|start`): a pill under the top
