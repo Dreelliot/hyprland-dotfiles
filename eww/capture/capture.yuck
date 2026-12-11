@@ -1,0 +1,43 @@
+;; Capture bar (Super+Shift+S): screenshot / recording options.
+;; Dropdowns are chips that reveal a card of options (eww 0.5.0's combo box can't preselect).
+(defvar cap_mode "Screenshot")   ;; Screenshot | Record
+(defvar cap_area "Region")       ;; Region | Full screen
+(defvar cap_audio "No audio")    ;; No audio | System audio | Microphone
+(defvar cap_fps "60 fps")        ;; 60 fps | 30 fps
+(defvar cap_open "")             ;; which dropdown is open ("" = none)
+
+(defwidget cap-chip [id value]
+  (button :class "cap-chip ${cap_open == id ? 'open' : ''}"
+          :hexpand true
+          :onclick "~/.config/eww/capture/scripts/capture.sh drop ${id} &"
+    "${value} ▾"))
+
+(defwidget cap-drop [id name current options]
+  (revealer :reveal {cap_open == id} :transition "slidedown" :duration "150ms" :hexpand true
+    (box :class "cap-menu" :orientation "vertical" :space-evenly false
+      (for o in options
+        (button :class "cap-opt ${o == current ? 'sel' : ''}"
+                :onclick "~/.config/eww/capture/scripts/capture.sh pick ${name} '${o}' &"
+          "${o}")))))
+
+(defwidget widget_capture []
+  (box :orientation "vertical" :space-evenly false :spacing 8
+    (box :class "capture-bar" :orientation "horizontal" :space-evenly true :spacing 20
+      (cap-chip :id "mode" :value cap_mode)
+      (cap-chip :id "area" :value cap_area)
+      (box :visible {cap_mode == "Record"} :hexpand true (cap-chip :id "audio" :value cap_audio))
+      (box :visible {cap_mode == "Record"} :hexpand true (cap-chip :id "fps" :value cap_fps))
+      (button :class "cap-start ${cap_mode == 'Record' ? 'rec' : ''}"
+              :hexpand true
+              :onclick "~/.config/eww/capture/scripts/capture.sh start &"
+        {cap_mode == "Record" ? "● Record" : "Take screenshot"}))
+    (box :class "cap-drops" :orientation "horizontal" :space-evenly true :spacing 20
+      (cap-drop :id "mode" :name "cap_mode" :current cap_mode :options '["Screenshot","Record"]')
+      (cap-drop :id "area" :name "cap_area" :current cap_area :options '["Region","Full screen"]')
+      (box :visible {cap_mode == "Record"} :hexpand true
+        (cap-drop :id "audio" :name "cap_audio" :current cap_audio :options '["No audio","System audio","Microphone"]'))
+      (box :visible {cap_mode == "Record"} :hexpand true
+        (cap-drop :id "fps" :name "cap_fps" :current cap_fps :options '["60 fps","30 fps"]'))
+      (box :hexpand true))))
+
+

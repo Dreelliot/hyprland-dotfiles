@@ -434,6 +434,9 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 hl.bind("Print",         hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh full"))
 
+-- Screen Capture
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/eww/capture/scripts/capture.sh"))
+
 -- Cliphist Paste
 -- Clipboard history: pick with rofi, then auto-paste (needs wtype)
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard.sh"))
@@ -445,6 +448,11 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("dunstctl close-all"))
 -- Quick-settings panel: while it is open (submap "panel"), Esc closes it
 hl.define_submap("panel", function()
     hl.bind("Escape", hl.dsp.exec_cmd("~/.config/eww/panel/scripts/panel.sh close"))
+end)
+
+-- Capture bar: while it is open (submap "capture"), Esc closes it
+hl.define_submap("capture", function()
+    hl.bind("Escape", hl.dsp.exec_cmd("~/.config/eww/capture/scripts/capture.sh close"))
 end)
 
 --------------------------------

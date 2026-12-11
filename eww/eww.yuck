@@ -3,7 +3,7 @@
 (include "./panel/panel.yuck")
 (include "./corner/corner.yuck")
 (include "./dashboard/dashboard.yuck")
-
+(include "./capture/capture.yuck")
 
 (defwindow bar
   :monitor 0
@@ -68,3 +68,28 @@
   :focusable false
   :namespace "eww-dashboard-closer"
   (eventbox :onclick "~/.config/eww/dashboard/scripts/dashboard.sh close &"))
+
+;; --- CAPTURE BAR (Super+Shift+S): centered under the top bar ---
+(defwindow window_capture
+  :monitor 0
+  :geometry (geometry :x "0px"
+                      :y "6px"
+                      :width "1000px"
+                      :height "0px"
+                      :anchor "top center")
+  :stacking "fg"
+  :namespace "eww-capture"
+  (widget_capture))
+
+;; --- CAPTURE CLICK-CATCHER (invisible, closes the bar) ---
+(defwindow capture_closer
+  :monitor 0
+  :geometry (geometry :x "0px"
+                      :y "0px"
+                      :width "100%"
+                      :height "100%"
+                      :anchor "top left")
+  :stacking "fg"
+  :focusable false
+  :namespace "eww-capture-closer"
+  (eventbox :onclick "~/.config/eww/capture/scripts/capture.sh close &"))

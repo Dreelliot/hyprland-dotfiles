@@ -54,7 +54,7 @@ The laptop screen and the monitor are **never used together**.
 | `Super+X` / `Super+Shift+X` | show/hide scratchpad / send window to it |
 | `Super+Shift+V` | clipboard history |
 | `Super+N` / `Super+Shift+N` | close the newest / all notification popups |
-| `Super+Shift+S` | reserved for the capture selector (not built yet) |
+| `Super+Shift+S` | capture bar (screenshot or screen recording); while recording, stops the recording |
 | `Print` / `Shift+Print` | screenshot region / full screen |
 | Volume, brightness keys | change level and show the eww OSD |
 | Mute, mic-mute, media keys | `wpctl`, `playerctl` |
@@ -73,6 +73,14 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
   (each with a `›` list popup), Do Not Disturb, Reading mode, Capture, power mode; brightness and volume sliders.
   Closes on Esc (Hyprland submap `panel`), on a click outside (invisible `panel_closer` window), or the cog.
 - **Wi-Fi / Bluetooth popups**: open left of the panel (`corner/scripts/popup_open.sh`).
+- **Capture bar** (`Super+Shift+S`, `capture/scripts/capture.sh open|close|toggle|start`): a pill under the top
+  bar, same pattern as the panel (closer window, submap `capture`, Esc / click outside / the key closes it).
+  Chips open option cards (eww 0.5.0's combo box cannot preselect, so they are `revealer` cards): mode
+  (Screenshot / Record), area (Region / Full screen), and for Record also audio (none / system / microphone) and
+  fps (60 / 30). The button reads "Take screenshot" or "● Record" (red). Screenshots reuse
+  `hypr/scripts/screenshot.sh`; recordings use `wf-recorder` on Intel VAAPI (`/dev/dri/renderD128`, H.264) into
+  `~/Videos/Recordings`. Pressing the key while recording stops it. Microphone is refused while the bar's mic
+  is muted. Choices (`cap_*` variables) persist until eww restarts.
   Sections Known/Available and My devices/Nearby; click connects or disconnects; `×` forgets (two clicks).
   Wi-Fi: only the most recently connected network autoconnects (`connect_wifi.sh` switches it).
 - **Power menu**: hover the right screen edge (shutdown, reboot, suspend, logout; two clicks to confirm).
@@ -295,15 +303,9 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   extension (see Gotchas).
 - **Done 2026-12-11:** emoji fonts, hyprlock in One Dark (blurred wallpaper that follows the Themes page, clock only),
   dashboard calendar enlarged, kitty `font_size 15.0`.
-- **Next: capture selector** (`Super+Shift+S`), details in To do. Backups are on hold (only dotfiles are synced for now).
-  State when you resume: `grim`, `slurp`, `wl-clipboard`, `intel-media-driver` and `libva-utils` are installed;
-  **`wf-recorder` is not** (`sudo pacman -S wf-recorder`). `Print` / `Shift+Print` already call
-  `hypr/scripts/screenshot.sh region|full` (saves to `~/Pictures/Screenshots` and the clipboard), so reuse that
-  script for the screenshot half. `~/Videos` is empty (no `Recordings` folder yet). `Super+Shift+S` is not bound.
-  Style references: `rofi/apps.sh` and `rofi/clipboard.rasi` (rofi in One Dark).
-  First steps: 1 install `wf-recorder`; 2 check `vainfo` for Intel H.264 encoding; 3 try
-  `wf-recorder -g "$(slurp)" -c h264_vaapi -d /dev/dri/renderD128 -f /tmp/t.mp4` by hand; 4 build the rofi
-  menu around it; 5 bind the key.
+- **Done 2026-12-11 (later):** capture bar on `Super+Shift+S` (see eww section). Needs `wf-recorder`.
+- **Next, pick one:** backups are on hold (only dotfiles are synced for now); otherwise see To do (Qt theming,
+  kitty opacity, zsh plugins, ly look, dashboard extras).
 - Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
   `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
 - Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.
@@ -336,11 +338,7 @@ only while that page shows.
 ## To do
 
 - [ ] Backups beyond this repo (P0): files in `~` and `/data`, e.g. restic/borg or Timeshift
-- [ ] Capture selector on `Super+Shift+S`: rofi script-mode bar (screenshot/record, region/full, audio off/system,
-      30/60 fps), `wf-recorder` with Intel encoding (`intel-media-driver`, check with `vainfo`);
-      open: NVIDIA when already busy or Intel always, folder `~/Videos/Recordings`?
-      Open decisions: which GPU encodes (Intel always, or NVIDIA when already busy), output folder, and a
-      stop key or bar indicator while recording (`pkill -INT wf-recorder` stops it).
+- [x] Capture selector on `Super+Shift+S` (done 2026-12-11, see eww section)
 - [x] hyprlock in One Dark (done 2026-12-11; follows the Themes page via `~/.cache/lock-wall.jpg`, written by `walls.sh set`)
 - [x] Fonts: `noto-fonts`, `noto-fonts-emoji` (installed 2026-12-11)
 - [ ] A 5120x2160 wallpaper (the current one is 2560x1440)
