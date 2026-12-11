@@ -488,12 +488,13 @@ hl.window_rule({
 })
 
 -- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
+-- Glass: blur behind the eww surfaces (not the invisible *-closer windows)
+hl.layer_rule({
+    name         = "eww-glass",
+    match        = { namespace = "^eww-(bar|panel|dashboard|capture|osd|power)$" },
+    blur         = true,
+    ignore_alpha = 0.3,
+})
 
 -- Sound mixer (right-click the bar's speaker or mic), placed like the panel:
 -- floating, just below the bar, right edge under the cog (the bar leaves 10% each side).
