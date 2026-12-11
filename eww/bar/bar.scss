@@ -1,7 +1,7 @@
 @import "../theme/onedark.scss";
 
 .bar {
-  background-color: $glass;
+  background-color: rgba($crust, 0.75); // same glass as the panel and dashboard
   border-radius: 24px;
 
   .left-container {
