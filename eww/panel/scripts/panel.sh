@@ -14,6 +14,7 @@ fi
 # eww commands never keep the lock: if one has to start a daemon, that daemon
 # would hold fd 9 forever and every later panel/dashboard command would time out
 eww() { command eww "$@" 9>&-; }
+. ~/.config/eww/lib/eww-guard.sh; eww_guard "${1:-toggle}"
 
 open_panel() {
   eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close

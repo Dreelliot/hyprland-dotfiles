@@ -286,7 +286,11 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
   `flatpak override --user --env=GSK_RENDERER=cairo <app>`. A "trayer" tray warning (Boxflat) is harmless.
 - **Dashboard/panel won't close, keys stuck in its submap:** an `eww open` that times out starts a second
   daemon. Started from `dashboard.sh`/`panel.sh`, it used to keep their lock (fd 9) forever. Both scripts now
-  run eww with `9>&-`, and the autostart waits for `eww ping`. To recover by hand:
+  run eww with `9>&-`, and the autostart waits for `eww ping`. Since 2026-12-11 `dashboard.sh`, `panel.sh` and
+  `capture.sh` also source `eww/lib/eww-guard.sh`: if the daemon does not answer `eww ping` within 3 s they show
+  "eww is not responding" and exit instead of letting `eww open` start a second daemon (closing still resets the
+  Esc submap). Cause seen: opening the dashboard about a minute after login, while the daemon was still busy.
+  Check for a split state with `pgrep -a -x eww` (two lines = two daemons). To recover by hand:
   `hyprctl dispatch 'hl.dsp.submap("reset")'; pkill -x eww; eww daemon && sleep 2 && eww open-many bar window_power`.
 - **Laptop panel stays black after idle screen-off (undocked):** seen once (2026-12-03). The system keeps running;
   the kernel logs `i915 … Unclaimed access detected prior to suspending` when you try to wake it. Don't hold

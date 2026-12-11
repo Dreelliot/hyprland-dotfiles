@@ -2,12 +2,19 @@
 # capture.sh [open|close|toggle] - capture bar (Super+Shift+S)
 # While a recording runs, toggle stops it instead of opening the bar.
 
+# stop a running recording first: it needs no eww, so it works even when eww is busy
+if [ "${1:-toggle}" = toggle ] && pgrep -x wf-recorder >/dev/null; then
+  pkill -INT -x wf-recorder
+  exit 0
+fi
+
 if [ -z "$EWW_UI_LOCKED" ]; then
   exec 9>"$XDG_RUNTIME_DIR/eww-ui.lock"
   flock -w 3 9 || exit 1
   export EWW_UI_LOCKED=1
 fi
 eww() { command eww "$@" 9>&-; }
+. ~/.config/eww/lib/eww-guard.sh; eww_guard "${1:-toggle}"
 
 open_bar() {
   eww active-windows | grep -q "^window_dashboard:" && ~/.config/eww/dashboard/scripts/dashboard.sh close
