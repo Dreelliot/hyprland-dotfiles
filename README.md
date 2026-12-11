@@ -77,7 +77,7 @@ colors from `theme/onedark.scss` (same variable names as Catppuccin, so any pale
   capture, osd, power; never the invisible `*-closer` windows). Backgrounds are translucent (bar, panel, dashboard
   `rgba($crust, 0.75)`, capture cards 0.85). Windows use Hyprland's blur (`size 7`, `passes 1`); kitty is at
   `background_opacity 0.75`. The blur only shows over detail (another window or text); the wallpaper is too smooth. Measured on
-  battery: no visible power cost (about 7.5 W idle before and after). The bar's left/right pills are transparent
+  battery (12 samples, 5 s apart, idle): 6.5 W average with all of this on, so no visible power cost. The bar's left/right pills are transparent
   on purpose; only the workspace pill is darker.
 - **Capture bar** (`Super+Shift+S`, `capture/scripts/capture.sh open|close|toggle|start`): a pill under the top
   bar, same pattern as the panel (closer window, submap `capture`, Esc / click outside / the key closes it).
