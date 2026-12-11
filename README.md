@@ -293,8 +293,9 @@ GTK: `gsettings` color-scheme `prefer-dark`, font `FiraCode Nerd Font 10`.
 - **Done 2026-12-01:** dashboard step 4, Themes page (wallpaper grid, night light, warmth) and the reading mode
   toggle (panel, Controls, Themes). Flatpak GTK4 apps need the matching `org.freedesktop.Platform.GL.nvidia-*`
   extension (see Gotchas).
-- **Next, pick one:** emoji fonts (`noto-fonts noto-fonts-emoji`, quick), backups (P0), hyprlock in One Dark,
-  capture selector (see To do).
+- **Done 2026-12-11:** emoji fonts, hyprlock in One Dark (blurred wallpaper that follows the Themes page, clock only),
+  dashboard calendar enlarged, kitty `font_size 15.0`.
+- **Next, pick one:** capture selector (see To do); backups are on hold (only dotfiles are synced for now).
 - Gaming or CUDA while undocked: `sudo gpu-power on`, then `prime-run` (Vulkan works; OpenGL apps may need
   `__EGL_VENDOR_LIBRARY_FILENAMES` unset). Simplest is to log in docked.
 - Facts: battery health 76%; MSI EC firmware `1585EMS1.115` isn't supported by `msi-ec`.
@@ -330,8 +331,8 @@ only while that page shows.
 - [ ] Capture selector on `Super+Shift+S`: rofi script-mode bar (screenshot/record, region/full, audio off/system,
       30/60 fps), `wf-recorder` with Intel encoding (`intel-media-driver`, check with `vainfo`);
       open: NVIDIA when already busy or Intel always, folder `~/Videos/Recordings`?
-- [ ] hyprlock in One Dark (still the default look)
-- [ ] Fonts: `noto-fonts`, `noto-fonts-emoji` (emoji show as boxes)
+- [x] hyprlock in One Dark (done 2026-12-11; follows the Themes page via `~/.cache/lock-wall.jpg`, written by `walls.sh set`)
+- [x] Fonts: `noto-fonts`, `noto-fonts-emoji` (installed 2026-12-11)
 - [ ] A 5120x2160 wallpaper (the current one is 2560x1440)
 - [ ] Qt theming (qt6ct or kvantum) for hyprpolkitagent's dialog
 - [ ] kitty: opacity and blur, `onedark.conf` vs `onedark-soft.conf`; zsh plugins (syntax highlighting, completions)

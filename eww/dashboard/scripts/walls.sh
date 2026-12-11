@@ -1,4 +1,5 @@
 #!/bin/bash
+# (set also writes ~/.cache/lock-wall.jpg for hyprlock)
 # walls.sh refresh | folder NAME | set PATH
 # Themes page: wallpapers from ~/walls/bkg/<folder>/, thumbnails cached in ~/.cache/wallthumbs/.
 # Fills the eww variable `walls`: {"folders": [...], "count": N, "rows": [[{path, thumb, res, name, cur}, ...], ...]}
@@ -46,6 +47,8 @@ folder)
   ;;
 set)
   awww img "$2" --transition-type grow --transition-duration 1 --transition-fps 60
+  # hyprlock needs a fixed path: keep a JPEG copy of the current wallpaper there
+  vips copy "$2" "$HOME/.cache/lock-wall.jpg[Q=90]" 2>/dev/null
   refresh
   ;;
 esac
